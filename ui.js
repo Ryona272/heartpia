@@ -23,7 +23,6 @@ const PAGE_DEFS = [
     shortLabel: "動物",
     icon: "🐱",
     row: 1,
-    disabled: true,
   },
   {
     id: "page-test",
@@ -31,7 +30,6 @@ const PAGE_DEFS = [
     shortLabel: "おすすめ",
     icon: "⭐",
     row: 1,
-    disabled: true,
   },
   {
     id: "page-shell",
@@ -96,14 +94,12 @@ const BOOK_DEFS = [
     label: "動物",
     icon: "🐱",
     iconImage: "img/animal/パンダ.png",
-    disabled: true,
   },
   {
     key: "recommendations",
     pageId: "page-test",
     label: "おすすめ",
     icon: "⭐",
-    disabled: true,
   },
   {
     key: "cleaning",
@@ -120,6 +116,11 @@ let activeNavRow = 1;
 let activeNavPageId = "page-zukan";
 let activeBookId = null;
 const landscapeBookQuery = window.matchMedia("(orientation: landscape)");
+const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set(["page-cat", "page-test"]);
+const LANDSCAPE_ONLY_DISABLED_BOOK_KEYS = new Set([
+  "animals",
+  "recommendations",
+]);
 const bookControlPlaceholders = new Map();
 let bookShelfHome;
 let bookShelfDetail;
@@ -194,6 +195,34 @@ function isLandscapeBookView() {
   return landscapeBookQuery.matches;
 }
 
+function syncOrientationAvailability() {
+  const isLandscape = isLandscapeBookView();
+  PAGE_DEFS.forEach((page) => {
+    if (LANDSCAPE_ONLY_DISABLED_PAGE_IDS.has(page.id)) {
+      page.disabled = isLandscape;
+    }
+  });
+  BOOK_DEFS.forEach((book) => {
+    if (LANDSCAPE_ONLY_DISABLED_BOOK_KEYS.has(book.key)) {
+      book.disabled = isLandscape;
+    }
+  });
+
+  document.querySelectorAll(".nav-drawer .drawer-item").forEach((button) => {
+    const page = PAGE_DEFS.find((item) => item.id === button.dataset.target);
+    if (!page) return;
+    button.disabled = Boolean(page.disabled);
+    button.setAttribute("aria-disabled", String(Boolean(page.disabled)));
+  });
+  document.querySelectorAll(".book-selector").forEach((button) => {
+    const book = BOOK_DEFS.find((item) => item.key === button.dataset.bookId);
+    if (!book) return;
+    button.disabled = Boolean(book.disabled);
+    button.setAttribute("aria-disabled", String(Boolean(book.disabled)));
+  });
+  updateAllNavTabs();
+}
+
 function setupFilterPanel(toggleBtnId, panelId) {
   const button = document.getElementById(toggleBtnId);
   const panel = document.getElementById(panelId);
@@ -230,7 +259,9 @@ setupFilterPanel("filterToggleBtn2", "filterPanel2");
 setupFilterPanel("filterToggleBtnShell", "filterPanelShell");
 
 function setupPortraitFilterPersistence() {
+  syncOrientationAvailability();
   const syncOrientation = (event) => {
+    syncOrientationAvailability();
     if (event.matches) {
       window.saveFilterStateForBook?.();
       window.savePortraitHobbyFilterState?.();
