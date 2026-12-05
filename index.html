@@ -29,50 +29,65 @@
       <!-- PAGE_DEFSからJSで自動生成 -->
     </nav>
 
+    <aside id="bookShelf" class="book-shelf" aria-label="図鑑本棚"></aside>
+
     <!-- ▼ 図鑑ページ -->
-    <main>
+    <main id="heartpiaBook" class="library-book-surface">
+      <div class="library-book-board is-left" aria-hidden="true"></div>
+      <div class="library-book-board is-right" aria-hidden="true"></div>
+      <div class="library-book-paper" aria-hidden="true">
+        <div class="library-book-sheet is-left-sheet"></div>
+        <div class="library-book-sheet is-right-sheet"></div>
+      </div>
       <section
         id="page-zukan"
         data-page-id="zukan"
         class="page active"
         aria-labelledby="zukan-title"
       >
+        <div id="zukanBook" class="zukan-book">
+          <div id="zukanBookStage" class="zukan-book-stage">
+            <section id="zukanSearchPage" class="zukan-book-page zukan-search-page">
         <header class="page-header">
           <h1 id="zukan-title">ハートピアスローライフ 生物図鑑</h1>
         </header>
 
-        <!-- ▼ 表示列切り替え -->
         <div class="view-switch" role="toolbar" aria-label="表示切替">
-          <div class="view-buttons">
-            <button id="view1" aria-pressed="false">1列</button>
-            <button id="view2" class="active" aria-pressed="true">2列</button>
-          </div>
-          <div class="status-buttons" aria-label="表示切替フィルター">
+          <div class="status-buttons zukan-status-buttons" aria-label="表示切替フィルター">
             <button
               id="acquiredToggle"
               class="filter-toggle active"
               aria-pressed="true"
             >
-              獲得 ON
+              獲得
             </button>
             <button
               id="star5Toggle"
               class="filter-toggle active"
               aria-pressed="true"
             >
-              ★5 ON
+              ★5
             </button>
             <button
               id="masterToggle"
               class="filter-toggle active"
               aria-pressed="true"
             >
-              マスター ON
+              マスター
+            </button>
+            <button
+              id="starMasterModeToggle"
+              class="filter-toggle filter-mode-toggle"
+              data-mode="or"
+              aria-label="★5とマスターの絞り込み条件: OR"
+              aria-pressed="false"
+            >
+              OR
             </button>
           </div>
         </div>
 
-        <div class="status-summary">
+        <div class="status-summary zukan-status-summary">
           <span class="stat-badge stat-badge--total" id="totalCount">全件：0</span>
           <span class="stat-badge stat-badge--display" id="displayCount">表示：0</span>
           <span class="stat-badge stat-badge--acquired" id="acquiredCount">獲得：0</span>
@@ -80,24 +95,23 @@
           <span class="stat-badge stat-badge--master" id="masterCount">マスター：0</span>
         </div>
 
-        <div class="search-box">
-          <div class="search-input-wrap">
+        <div class="search-box zukan-search-box">
+          <div class="search-input-wrap zukan-name-search-wrap">
             <input
               type="text"
               id="searchInput"
-              placeholder="名前で検索…"
-              aria-label="検索"
+              placeholder="名前で検索"
+              aria-label="名前で検索"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="searchSuggestions"
+              aria-expanded="false"
             />
             <button id="clearSearchBtn" type="button" class="search-clear-btn" aria-label="検索をクリア">×</button>
+            <div id="searchSuggestions" class="search-suggestions" role="listbox" aria-label="生物名の候補" hidden></div>
           </div>
           <button id="resetFilterBtn" type="button" class="reset-filter-btn">条件リセット</button>
-          <label for="sortBio" class="sort-inline-label">ソート：</label>
-          <select id="sortBio" class="sort-inline-select">
-            <option value="default">デフォルト</option>
-            <option value="level">趣味レベル順</option>
-            <option value="sell">売値順</option>
-            <option value="name">名前順</option>
-          </select>
         </div>
 
         <button id="filterToggleBtn1" class="filter-panel-toggle" type="button" aria-expanded="false">
@@ -107,17 +121,17 @@
 
         <section class="controls filter-panel" id="filterPanel1" aria-label="フィルター" hidden>
           <div class="test-level-row">
-            <span class="test-level-label">趣味Lv：</span>
+            <span class="test-level-label bio-hobby-level-control">趣味Lv：</span>
             <div class="test-level-items">
-              <div class="test-level-item">
+              <div class="test-level-item bio-hobby-level-control">
                 <label for="bioLevelFish">釣り🐟</label>
                 <select id="bioLevelFish"></select>
               </div>
-              <div class="test-level-item">
+              <div class="test-level-item bio-hobby-level-control">
                 <label for="bioLevelInsect">虫捕り🐛</label>
                 <select id="bioLevelInsect"></select>
               </div>
-              <div class="test-level-item">
+              <div class="test-level-item bio-hobby-level-control">
                 <label for="bioLevelBird">野鳥観察🐦</label>
                 <select id="bioLevelBird"></select>
               </div>
@@ -127,17 +141,16 @@
                   <select id="hobbyFilter">
                     <option value="">すべて</option>
                   </select>
-                  <select id="fishSubFilter" aria-label="釣り種別" style="visibility:hidden">
+                  <select id="fishSubFilter" aria-label="釣り種別" style="display:none">
                     <option value="">すべて</option>
                   </select>
                 </div>
               </div>
             </div>
           </div>
-
           <div class="controls-season-row">
             <div class="season-filter-wrap">
-              <label for="seasonFilter">シーズン：</label>
+              <label for="seasonFilter">シーズン</label>
               <select id="seasonFilter">
                 <option value="">すべて</option>
               </select>
@@ -147,19 +160,11 @@
               <div id="eventnameFilterWrap" hidden style="display:none"></div>
             </div>
             <div>
-              <label for="place1Filter">場所1：</label>
-              <select id="place1Filter"></select>
-            </div>
-            <div>
-              <label for="place2Filter">場所2：</label>
-              <select id="place2Filter"></select>
-            </div>
-            <div>
-              <label for="timeFilter">時間：</label>
+              <label for="timeFilter">時間</label>
               <select id="timeFilter"></select>
             </div>
             <div>
-              <label for="weatherFilter">天候：</label>
+              <label for="weatherFilter">天候</label>
               <select id="weatherFilter">
                 <option value="">すべて</option>
                 <option value="all_three">晴れ , 雨(雪) , 虹</option>
@@ -172,24 +177,47 @@
               </select>
             </div>
           </div>
+          <div class="controls-place-row">
+            <div class="place-filter-control">
+              <label for="place1Filter">場所1</label>
+              <select id="place1Filter"></select>
+            </div>
+            <div class="place-filter-control">
+              <label for="place2Filter">場所2</label>
+              <select id="place2Filter"></select>
+            </div>
+          </div>
         </section>
 
-        <section id="result" class="result" aria-live="polite"></section>
+            </section>
+            <section id="zukanCardsPage" class="zukan-book-page zukan-cards-page">
+              <section id="result" class="result" aria-live="polite"></section>
+              <span id="zukanPageIndicator" class="book-page-indicator" aria-live="polite"></span>
+            </section>
+          </div>
+        </div>
       </section>
 
       <!-- ▼ 情報ページ -->
       <section id="page-info" data-page-id="info" class="page" aria-labelledby="info-title">
-        <h2 id="info-title">ハートピアスローライフ 園芸・料理・販売食材図鑑</h2>
-
+        <div class="library-book-spread">
+          <div class="library-book-column library-book-column-left">
+        <h2 id="info-title" class="book-page-title">ハートピアスローライフ 園芸・料理・販売食材図鑑</h2>
         <div class="view-switch" role="toolbar" aria-label="表示切替">
-          <div class="view-buttons">
-            <button id="view1Page2" aria-pressed="false">1列</button>
-            <button id="view2Page2" class="active" aria-pressed="true">2列</button>
-          </div>
-          <div class="status-buttons" aria-label="表示切替フィルター">
-            <button id="acquiredTogglePage2" class="filter-toggle active" aria-pressed="true">獲得 ON</button>
-            <button id="star5TogglePage2" class="filter-toggle active" aria-pressed="true">★5 ON</button>
-            <button id="masterTogglePage2" class="filter-toggle active" aria-pressed="true">マスター ON</button>
+          <div class="status-buttons zukan-status-buttons" aria-label="表示切替フィルター">
+            <button id="acquiredTogglePage2" class="filter-toggle active" aria-pressed="true">獲得</button>
+            <button id="star5TogglePage2" class="filter-toggle active" aria-pressed="true">★5</button>
+            <button id="masterTogglePage2" class="filter-toggle active" aria-pressed="true">マスター</button>
+            <button
+              id="starMasterModeTogglePage2"
+              type="button"
+              class="filter-toggle filter-mode-toggle"
+              data-mode="or"
+              aria-label="★5とマスターの絞り込み条件: OR"
+              aria-pressed="false"
+            >
+              OR
+            </button>
           </div>
         </div>
 
@@ -202,14 +230,37 @@
         </div>
 
         <div class="search-box">
-          <div class="search-input-wrap">
-            <input
-              type="text"
-              id="searchInputPage2"
-              placeholder="名前で検索…"
-              aria-label="ページ2検索"
-            />
-            <button id="clearSearchBtnPage2" type="button" class="search-clear-btn" aria-label="検索をクリア">×</button>
+          <div class="page2-search-inputs">
+            <div class="search-input-wrap">
+              <input
+                type="text"
+                id="searchInputPage2"
+                placeholder="名前で検索"
+                aria-label="名前で検索"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="page2SearchSuggestions"
+                aria-expanded="false"
+              />
+              <button id="clearSearchBtnPage2" type="button" class="search-clear-btn" aria-label="検索をクリア">×</button>
+              <div id="page2SearchSuggestions" class="search-suggestions" role="listbox" aria-label="名前の候補" hidden></div>
+            </div>
+            <div id="cookingIngredientSearchWrap" class="search-input-wrap" hidden>
+              <input
+                type="text"
+                id="ingredientSearchInputPage2"
+                placeholder="食材で検索"
+                aria-label="食材で検索"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="ingredientSearchSuggestionsPage2"
+                aria-expanded="false"
+              />
+              <button id="clearIngredientSearchPage2" type="button" class="search-clear-btn" aria-label="食材検索をクリア">×</button>
+              <div id="ingredientSearchSuggestionsPage2" class="search-suggestions" role="listbox" aria-label="料理の食材候補" hidden></div>
+            </div>
           </div>
           <button id="resetFilterBtnPage2" type="button" class="reset-filter-btn">条件リセット</button>
           <label for="sortPage2" class="sort-inline-label">ソート：</label>
@@ -248,9 +299,6 @@
                     <option value="料理">料理</option>
                     <option value="採取・販売">採取・販売</option>
                   </select>
-                  <select id="hobbyModeFilterPage2" aria-label="表示種別">
-                    <option value="">すべて</option>
-                  </select>
                 </div>
               </div>
             </div>
@@ -271,9 +319,19 @@
               </div>
             </div>
           </div>
+          <div class="page2-subtype-row">
+            <label for="hobbyModeFilterPage2">種類：</label>
+            <select id="hobbyModeFilterPage2" aria-label="表示種別">
+              <option value="">すべて</option>
+            </select>
+          </div>
         </section>
-
-        <section id="resultPage2" class="result" aria-live="polite"></section>
+          </div>
+          <div class="library-book-column library-book-column-right">
+            <section id="resultPage2" class="result" aria-live="polite"></section>
+            <span id="page2PageIndicator" class="book-page-indicator" aria-live="polite"></span>
+          </div>
+        </div>
       </section>
 
       <!-- ▼ 動物ライフページ -->
@@ -318,7 +376,10 @@
             </div>
 
             <div class="cat-search-row">
-              <input id="catSearchInput" type="search" placeholder="魚名で検索…" aria-label="魚名で検索" />
+              <div class="search-input-wrap">
+                <input id="catSearchInput" type="search" placeholder="魚名で検索…" aria-label="魚名で検索" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="catSearchSuggestions" aria-expanded="false" />
+                <div id="catSearchSuggestions" class="search-suggestions" role="listbox" aria-label="魚名の候補" hidden></div>
+              </div>
               <button id="resetFilterBtnCat" type="button" class="reset-filter-btn">検索リセット</button>
             </div>
 
@@ -375,7 +436,10 @@
               <span id="dogVisibleCount">候補：0個</span>
             </div>
             <div class="cat-search-row">
-              <input id="dogSearchInput" type="search" placeholder="食べ物名で検索…" aria-label="食べ物名で検索" />
+              <div class="search-input-wrap">
+                <input id="dogSearchInput" type="search" placeholder="食べ物名で検索…" aria-label="食べ物名で検索" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="dogSearchSuggestions" aria-expanded="false" />
+                <div id="dogSearchSuggestions" class="search-suggestions" role="listbox" aria-label="食べ物名の候補" hidden></div>
+              </div>
               <button id="resetFilterBtnDog" type="button" class="reset-filter-btn">検索リセット</button>
             </div>
           </section>
@@ -390,8 +454,10 @@
 
       <!-- ▼ おすすめページ -->
       <section id="page-test" data-page-id="test" class="page" aria-labelledby="test-title">
-        <h2 id="test-title">おすすめ</h2>
-        <p class="test-desc">今の状況と目的を選ぶと、おすすめの行動を提案します。</p>
+        <div class="library-book-spread">
+          <div class="library-book-column library-book-column-left">
+            <h2 id="test-title">おすすめ</h2>
+            <p class="test-desc">今の状況と目的を選ぶと、おすすめの行動を提案します。</p>
 
         <div class="test-goal-row" role="group" aria-label="目的を選択">
           <span class="test-goal-label">目的：</span>
@@ -447,28 +513,36 @@
             </div>
           </div>
         </section>
-
-        <div id="testResult" class="test-result" aria-live="polite">
-          <p class="test-placeholder">目的ボタンを選ぶと提案が表示されます。</p>
+          </div>
+          <div class="library-book-column library-book-column-right">
+            <div id="testResult" class="test-result" aria-live="polite">
+              <p class="test-placeholder">目的ボタンを選ぶと提案が表示されます。</p>
+            </div>
+            <div id="recommendPage2" class="recommend-top5-wrap"></div>
+          </div>
         </div>
-        <div id="recommendPage2" class="recommend-top5-wrap"></div>
       </section>
 
       <!-- ▼ 海洋清掃ページ -->
       <section id="page-shell" data-page-id="shell" class="page" aria-labelledby="shell-title">
+        <div class="library-book-spread">
+          <div class="library-book-column library-book-column-left">
         <header class="page-header">
-          <h1 id="shell-title">海洋清掃</h1>
+          <h1 id="shell-title" class="book-page-title">海洋清掃</h1>
         </header>
-
         <div class="view-switch" role="toolbar" aria-label="表示切替">
-          <div class="view-buttons">
-            <button id="view1Shell" aria-pressed="false">1列</button>
-            <button id="view2Shell" class="active" aria-pressed="true">2列</button>
-          </div>
-          <div class="status-buttons" aria-label="表示切替フィルター">
-            <button id="acquiredToggleShell" class="filter-toggle active" aria-pressed="true">獲得 ON</button>
-            <button id="star5ToggleShell" class="filter-toggle active" aria-pressed="true">★5 ON</button>
-            <button id="masterToggleShell" class="filter-toggle active" aria-pressed="true">マスター ON</button>
+          <div class="status-buttons zukan-status-buttons" aria-label="表示切替フィルター">
+            <button id="acquiredToggleShell" class="filter-toggle active" aria-pressed="true">獲得</button>
+            <button id="star5ToggleShell" class="filter-toggle active" aria-pressed="true">★5</button>
+            <button id="masterToggleShell" class="filter-toggle active" aria-pressed="true">マスター</button>
+            <button
+              id="starMasterModeToggleShell"
+              type="button"
+              class="filter-toggle filter-mode-toggle"
+              data-mode="or"
+              aria-label="★5とマスターの絞り込み条件: OR"
+              aria-pressed="false"
+            >OR</button>
           </div>
         </div>
 
@@ -482,8 +556,9 @@
 
         <div class="search-box">
           <div class="search-input-wrap">
-            <input type="text" id="searchInputShell" placeholder="名前で検索…" aria-label="検索" />
+            <input type="text" id="searchInputShell" placeholder="名前で検索" aria-label="名前で検索" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="shellSearchSuggestions" aria-expanded="false" />
             <button id="clearSearchBtnShell" type="button" class="search-clear-btn" aria-label="検索をクリア">×</button>
+            <div id="shellSearchSuggestions" class="search-suggestions" role="listbox" aria-label="名前の候補" hidden></div>
           </div>
           <button id="resetFilterBtnShell" type="button" class="reset-filter-btn">条件リセット</button>
           <label for="sortShell" class="sort-inline-label">ソート：</label>
@@ -506,7 +581,7 @@
             <div class="test-level-items">
               <div class="test-level-item">
                 <label for="bioLevelShell">海洋清掃🐚</label>
-                <select id="bioLevelShell"></select>
+            <select id="bioLevelShell"></select>
               </div>
             </div>
           </div>
@@ -530,48 +605,36 @@
             </div>
           </div>
         </section>
-
-        <section id="resultShell" class="result" aria-live="polite"></section>
+          </div>
+          <div class="library-book-column library-book-column-right">
+            <section id="resultShell" class="result" aria-live="polite"></section>
+            <span id="shellPageIndicator" class="book-page-indicator" aria-live="polite"></span>
+          </div>
+        </div>
       </section>
 
       <!-- ▼ 設定ページ -->
       <section id="page-settings" data-page-id="settings" class="page" aria-labelledby="settings-title">
-        <h2 id="settings-title">そのた</h2>
-        <p>作成者：りょーな</p>
-        <p>heartpiaID：1hbmee1k</p>
-        <p>フレンド申請待ってます！</p>
-        <p></p>
-        <p>
-          Xに移動します→
-          <a href="https://x.com/Rimu53637051">@Rimu53637051</a>
-        </p>
-        <p>要望・バグ報告：XのDMにお願いします！</p>
-
-        <section class="import-section" aria-label="旧サイトからのデータ引き継ぎ">
-          <h3>旧サイトからのデータ引き継ぎ</h3>
-          <p>以前の URL（heartpiazukan.ryice-boardgames.com）の「獲得」「★5」記録と、にゃんこの名前・好物データを引き継げます。スマホでも1タップで完了します。</p>
-
-          <p class="import-note">下のボタンをタップするだけで、自動で引き継ぎが完了します。</p>
-          <a href="https://heartpiazukan.ryice-boardgames.com/export.html" target="_blank" rel="noopener" class="reset-filter-btn import-open-btn">旧サイトからデータを引き継ぐ →</a>
-
-          <p id="importStatus" class="import-status" aria-live="polite"></p>
-
-          <details class="import-manual-details">
-            <summary>手動で貼り付けてインポートする（上手くいかない場合）</summary>
-            <div class="import-manual-body">
-              <p class="import-note">旧サイトのブラウザコンソール（F12）に下のコードを貼り付けて Enter。表示されたテキストをコピーして下のエリアに貼り付けてください。</p>
-              <div class="import-code-wrap">
-                <code id="exportSnippet" class="import-code">(function(){var d={state:localStorage.getItem('heartpia-state-v2')||localStorage.getItem('heartpia-state'),page3:localStorage.getItem('heartpia-page3-cat-state-v1')};prompt('\u30c7\u30fc\u30bf\u3092\u30b3\u30d4\u30fc\u3057\u3066\u304f\u3060\u3055\u3044',JSON.stringify(d));})();</code>
-                <button id="copySnippetBtn" type="button" class="reset-filter-btn import-copy-btn">コピー</button>
-              </div>
-              <div class="import-paste-wrap">
-                <textarea id="importDataInput" class="import-textarea" rows="3" placeholder="コピーしたテキストをここに貼り付け…" aria-label="引き継ぎデータ入力"></textarea>
-              </div>
-              <p class="import-note">※ 現在のデータは上書きされます。</p>
-              <button id="importFromOldSiteBtn" type="button" class="reset-filter-btn import-btn">データを引き継ぐ</button>
+        <div class="library-book-spread settings-book-spread">
+          <div class="library-book-column library-book-column-left">
+            <div class="settings-book-identity">
+              <span class="settings-book-icon" aria-hidden="true">⚙️</span>
+              <h2 id="settings-title">その他</h2>
             </div>
-          </details>
-        </section>
+          </div>
+          <div class="library-book-column library-book-column-right">
+            <p>作成者：りょーな</p>
+            <p>heartpiaID：1hbmee1k</p>
+            <p>フレンド申請待ってます！</p>
+            <p></p>
+            <p>
+              Xに移動します→
+              <a href="https://x.com/Rimu53637051">@Rimu53637051</a>
+            </p>
+            <p>要望・バグ報告：XのDMにお願いします！</p>
+          </div>
+        </div>
+
       </section>
     </main>
 

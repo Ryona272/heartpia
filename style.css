@@ -136,7 +136,7 @@ body::before {
   padding: 10px 4px;
   border: 1px solid rgba(159, 123, 67, 0.28);
   background: var(--tab-bg);
-  border-radius: 10px;
+  border-radius: 6px;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -165,6 +165,17 @@ body::before {
     inset 0 -2px 0 rgba(119, 54, 20, 0.25);
 }
 
+.nav-tabs .tab:disabled,
+.nav-drawer .drawer-item:disabled {
+  border-color: #aaa;
+  background: #d3d0c8;
+  color: #807d75;
+  box-shadow: none;
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
 /* 空タブ：スペース確保のまま不可視・操作無効 */
 .nav-tabs .tab.nav-tab-empty {
   visibility: hidden;
@@ -191,7 +202,7 @@ body::before {
 
 .view-switch button {
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: 6px;
   border: 1px solid rgba(147, 121, 74, 0.35);
   background: #fffdf7;
   color: #574925;
@@ -241,141 +252,6 @@ body::before {
 }
 
 /* #page-settings は .page 共通 + [data-page-id="settings"] で対応 */
-
-.import-section {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(193, 164, 101, 0.35);
-}
-
-.import-section h3 {
-  font-size: 15px;
-  font-weight: 700;
-  color: #6b5c3e;
-  margin: 0 0 8px;
-}
-
-.import-section p {
-  font-size: 13px;
-  color: #7a6b4f;
-  margin: 0 0 6px;
-  line-height: 1.6;
-}
-
-.import-step-label {
-  font-weight: 700;
-  color: #6b5c3e !important;
-  margin-top: 12px !important;
-}
-
-.import-note {
-  color: #9a7a3e !important;
-  font-size: 12px !important;
-}
-
-.import-bookmarklet-wrap {
-  margin: 6px 0 14px;
-}
-
-.import-bookmarklet-btn {
-  display: inline-block;
-  font-size: 14px;
-  padding: 10px 20px;
-  cursor: grab;
-  user-select: none;
-  background: #f0e8cc;
-  border-color: rgba(193, 164, 101, 0.7);
-}
-
-.import-bookmarklet-btn:hover {
-  background: #e8dbb8;
-}
-
-.import-open-btn {
-  display: inline-block;
-  font-size: 14px;
-  padding: 10px 20px;
-  text-decoration: none;
-}
-
-.import-manual-details {
-  margin-top: 16px;
-  border-top: 1px dashed rgba(193, 164, 101, 0.35);
-  padding-top: 12px;
-}
-
-.import-manual-details summary {
-  font-size: 13px;
-  color: #9a7a3e;
-  cursor: pointer;
-  user-select: none;
-}
-
-.import-manual-body {
-  margin-top: 10px;
-}
-
-.import-code-wrap {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 6px 0 12px;
-}
-
-.import-code {
-  display: block;
-  flex: 1;
-  background: #f5eed8;
-  border: 1px solid rgba(193, 164, 101, 0.4);
-  border-radius: 6px;
-  padding: 8px 10px;
-  font-size: 11px;
-  font-family: monospace;
-  color: #4a3a1e;
-  word-break: break-all;
-  user-select: all;
-  line-height: 1.5;
-}
-
-.import-copy-btn {
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.import-paste-wrap {
-  margin: 6px 0;
-}
-
-.import-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid rgba(193, 164, 101, 0.5);
-  border-radius: 8px;
-  padding: 8px 10px;
-  font-size: 12px;
-  font-family: monospace;
-  color: #4a3a1e;
-  background: #fffef8;
-  resize: vertical;
-}
-
-.import-textarea:focus {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.import-btn {
-  margin-top: 4px;
-  font-size: 14px;
-  padding: 10px 20px;
-}
-
-.import-status {
-  margin-top: 10px;
-  font-size: 13px;
-  color: #6b5c3e;
-  min-height: 20px;
-}
 
 /* #page-cat は .page 共通 + [data-page-id="cat"] で対応 */
 
@@ -468,10 +344,14 @@ body::before {
   gap: 8px;
 }
 
+.cat-search-row .search-input-wrap {
+  max-width: 320px;
+}
+
 #catSearchInput,
 #dogSearchInput {
   width: 100%;
-  max-width: 320px;
+  max-width: none;
   min-height: 38px;
   border-radius: 9px;
   border: 1px solid rgba(175, 148, 93, 0.45);
@@ -772,8 +652,25 @@ body::before {
   gap: 8px;
 }
 
+.page2-search-inputs {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.page2-search-inputs .search-input-wrap {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: none;
+}
+
 #searchInput,
-#searchInputPage2 {
+#searchInputPage2,
+#ingredientSearchInputPage2 {
   width: 50%;
   padding: 10px 12px;
   border-radius: 10px;
@@ -784,7 +681,7 @@ body::before {
 
 .reset-filter-btn {
   padding: 8px 14px;
-  border-radius: 8px;
+  border-radius: 5px;
   border: 1px solid rgba(172, 146, 99, 0.5);
   background: #fffef8;
   color: #6b5c3e;
@@ -806,7 +703,7 @@ body::before {
 
 .sort-inline-select {
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: 5px;
   border: 1px solid rgba(172, 146, 99, 0.5);
   background: #fffef8;
   color: #6b5c3e;
@@ -816,6 +713,7 @@ body::before {
 
 #searchInput:focus,
 #searchInputPage2:focus,
+#ingredientSearchInputPage2:focus,
 select:focus,
 button:focus-visible,
 .card-flip:focus-visible {
@@ -850,12 +748,49 @@ button:focus-visible,
   flex-wrap: wrap;
 }
 
+#filterPanel1 > .test-level-row {
+  display: none !important;
+}
+
+#filterPanel1 .controls-season-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#filterPanel1 .controls-season-row .season-filter-wrap {
+  grid-column: 1 / -1;
+}
+
+#filterPanel1 .controls-season-row > div:not(.season-filter-wrap) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
 .controls .controls-season-row > div {
   flex: 1 1 0;
   min-width: 0;
 }
 
 .controls .controls-season-row select {
+  width: 100%;
+}
+
+#filterPanel1 > .controls-place-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+#filterPanel1 .controls-place-row .place-filter-control {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+
+#filterPanel1 .controls-place-row select {
   width: 100%;
 }
 
@@ -866,6 +801,10 @@ button:focus-visible,
   }
   .controls .controls-season-row > div:nth-child(n+4) {
     flex: 1 1 45%;
+  }
+
+  #filterPanel1 .controls-season-row > div {
+    flex: 1 1 30%;
   }
 }
 
@@ -1025,8 +964,7 @@ button:focus-visible,
 
 .card-not-acquired .card-front > :not(.card-control-row),
 .card-not-acquired .card-back > * {
-  opacity: 0.45;
-  filter: grayscale(0.4);
+  opacity: 1;
 }
 
 .card-flip::after {
@@ -1228,6 +1166,7 @@ button:focus-visible,
   object-fit: contain;
   background: linear-gradient(180deg, #fffffe, #fff8e8);
   background: linear-gradient(#ffffff, #ffffff);
+  border-radius: 12px;
 }
 
 /* チE��スチE*/
@@ -1385,12 +1324,54 @@ button:focus-visible,
   gap: 8px;
 }
 
+.zukan-status-buttons {
+  display: grid;
+  grid-template-columns:
+    minmax(28px, 1.2fr)
+    minmax(20px, 0.9fr)
+    minmax(50px, 2fr)
+    minmax(20px, 0.8fr);
+  gap: 4px;
+}
+
+.zukan-status-buttons > .filter-toggle {
+  width: 100%;
+  min-width: 0;
+  padding-right: 1px;
+  padding-left: 1px;
+  text-align: center;
+  white-space: nowrap;
+}
+
 .status-summary {
   display: flex;
   gap: 14px;
   align-items: center;
   font-size: 0.9rem;
   margin-bottom: 8px;
+}
+
+.zukan-status-summary {
+  display: none !important;
+}
+
+.zukan-search-box .zukan-name-search-wrap {
+  grid-column: 1 / -1;
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.zukan-search-box #searchInput {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#searchInputPage2,
+#ingredientSearchInputPage2 {
+  width: 100%;
 }
 
 .status-summary span {
@@ -1416,6 +1397,18 @@ button:focus-visible,
   background: #e5b067;
   color: #ffffff;
   border-color: #c18437;
+}
+
+.filter-mode-toggle[data-mode="or"] {
+  background: #496d86;
+  color: #f2f7fa;
+  border-color: #3b5e76;
+}
+
+.filter-mode-toggle[data-mode="and"] {
+  background: #995856;
+  color: #fff5f4;
+  border-color: #824746;
 }
 
 button.is-pressed,
@@ -1474,6 +1467,30 @@ button.is-pressed,
   flex-wrap: nowrap;
 }
 
+.card-best-env-note,
+.card-star5-note {
+  min-width: 0;
+  max-width: 55%;
+  margin-left: auto;
+  font-size: clamp(6px, 0.62vw, 8px);
+  line-height: 1.15;
+  text-align: right;
+  flex: 0 1 auto;
+}
+
+.card-best-env-note {
+  color: rgb(30, 110, 50);
+}
+
+.card-star5-note {
+  color: rgb(151, 112, 26);
+}
+
+.library-book-surface .card-weather-row > .card-best-env-note,
+.library-book-surface .card-weather-row > .card-star5-note {
+  font-size: var(--card-book-meta-font-size, clamp(6px, 0.62vw, 8px)) !important;
+}
+
 .card-row-label {
   font-size: 0.6rem;
   color: #666;
@@ -1491,7 +1508,7 @@ button.is-pressed,
   align-items: center;
   justify-content: center;
   padding: 0;
-  border-radius: 5px;
+  border-radius: 3px;
   font-size: 1.4rem;
   line-height: 1;
   overflow: hidden;
@@ -1504,11 +1521,13 @@ button.is-pressed,
 .card-time-start,
 .card-time-end {
   position: absolute;
+  z-index: 1;
   font-size: 0.42rem;
   font-weight: 700;
   line-height: 1;
   color: inherit;
   pointer-events: none;
+  white-space: nowrap;
 }
 
 .card-time-start {
@@ -1519,6 +1538,14 @@ button.is-pressed,
 .card-time-end {
   bottom: 2px;
   right: 2px;
+}
+
+.card-time-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: inherit;
+  line-height: 1;
 }
 
 .card-time-label {
@@ -1545,7 +1572,7 @@ button.is-pressed,
   flex: 0 0 auto;
   width: clamp(18px, calc((100% - 9px) / 4), 44px);
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: 5px;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
@@ -1677,13 +1704,114 @@ button.is-pressed,
   height: 16px;
 }
 
-/* ===== 趣味別カード色（CSS変数で一本化。JSが--hc-*をインライン設定） ===== */
+/* ===== 趣味・レベル別カード色（JSが--hc-*をインライン設定） ===== */
 .card-hobby {
   background: linear-gradient(180deg, var(--hc-from), var(--hc-to));
   color: var(--hc-text);
 }
 .card-hobby .card-name {
   color: var(--hc-text);
+}
+
+.book-paged-result-list .card-creature-front .place-badges-container {
+  display: none !important;
+}
+
+.book-paged-result-list .card-creature-front .card-header {
+  container-type: inline-size;
+  display: flex;
+  flex: 0 0 clamp(20px, 8vw, 30px);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.book-paged-result-list .card-creature-front .card-name {
+  width: 100%;
+  overflow: hidden;
+  font-size: clamp(0.55rem, 2.4vw, 0.9rem);
+  font-size: clamp(
+    0.42rem,
+    calc(92cqw / var(--card-name-length)),
+    0.9rem
+  );
+  line-height: 1;
+  text-align: center;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.book-paged-result-list .card-creature-main {
+  display: grid;
+  flex: 0 0 clamp(76px, 26vw, 112px);
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 0.68fr) minmax(0, 1.32fr);
+  gap: 5px;
+}
+
+.book-paged-result-list .card-image-frame {
+  display: flex;
+  height: calc(100% - clamp(0.48rem, 1vw, 0.62rem));
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 2px;
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.book-paged-result-list .card-image-frame .card-img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  flex: 1 1 auto;
+  object-fit: contain;
+}
+
+.book-paged-result-list img {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  background: #ffffff;
+  border-radius: 6px;
+}
+
+.book-paged-result-list .card-location-column {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-paged-result-list .card-location-group {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 50%;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 1px 3px;
+  border-bottom: 1px solid rgba(86, 69, 43, 0.2);
+}
+
+.book-paged-result-list .card-location-value {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.48rem, 1vw, 0.68rem);
+  line-height: 1.1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
 }
 
 /* レスポンシブ：スマ�E中忁E��モバイルファースト調整�E�E*/
@@ -1746,7 +1874,8 @@ button.is-pressed,
     border-radius: 10px;
     padding: 12px;
   }
-  #searchInputPage2 {
+  #searchInputPage2,
+  #ingredientSearchInputPage2 {
     width: 100%;
     font-size: 16px;
     padding: 12px;
@@ -1948,6 +2077,10 @@ button.is-pressed,
   #backToTop {
     bottom: 24px;
   }
+
+  .bottom-nav {
+    display: none;
+  }
 }
 
 /* タブレチE���E�デスクトップで少し庁E��めE*/
@@ -2066,7 +2199,7 @@ button.is-pressed,
   }
   #page-zukan .test-level-items > .test-level-item:last-child {
     margin-left: 0;
-    grid-column: 1 / span 2;
+    grid-column: 1 / -1;
   }
 }
 
@@ -2105,15 +2238,21 @@ button.is-pressed,
   flex: 1;
   width: auto;
 }
-/* 生物図鑑 趣味・釣り種別の2つのセレクトを横並び */
-.hobby-filter-selects {
+/* 生物図鑑の趣味・釣り種別は内容幅を使い、狭い画面では折り返す */
+#page-zukan .hobby-filter-selects {
   display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 4px;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
 }
-.hobby-filter-selects > select {
-  flex: 1;
-  width: auto;
+#page-zukan .hobby-filter-selects > select {
+  flex: 0 1 auto;
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 0;
 }
 /* シーズン・イベントの2つのセレクトを横並び */
 .page2-season-selects {
@@ -2129,6 +2268,18 @@ button.is-pressed,
   align-items: flex-end;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.page2-subtype-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.page2-subtype-row > select {
+  width: 100%;
+  min-width: 0;
 }
 
 
@@ -2896,13 +3047,14 @@ button.is-pressed,
 }
 
 .card-weather-chip--best-env {
-  outline: 2px solid rgb(30, 130, 55);
+  outline: 1px solid rgb(30, 130, 55);
   outline-offset: 1px;
 }
 .card-time-badge--best-env {
-  outline: 2px solid rgb(30, 130, 55);
+  outline: 1px solid rgb(30, 130, 55);
   outline-offset: 1px;
 }
+.place1-best-env,
 .place2-best-env {
   color: rgb(30, 130, 55);
   font-weight: bold;
@@ -3057,6 +3209,9 @@ button.is-pressed,
   margin-bottom: 8px;
   min-height: 0;
 }
+#activeChips1 {
+  display: none;
+}
 .active-chips:empty { margin-bottom: 0; }
 
 .active-chip {
@@ -3119,9 +3274,42 @@ button.is-pressed,
   min-width: 0;
   max-width: 50%;
 }
+.search-input-wrap:focus-within {
+  z-index: 20;
+}
 .search-input-wrap input {
   width: 100%;
   padding-right: 30px;
+}
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 30;
+  max-height: min(36vh, 220px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid rgba(193, 164, 101, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 253, 245, 0.98);
+  box-shadow: 0 6px 16px rgba(70, 52, 25, 0.2);
+}
+.search-suggestion-option {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #5a4520;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.search-suggestion-option:hover,
+.search-suggestion-option[aria-selected="true"] {
+  background: rgba(219, 151, 82, 0.2);
 }
 .search-clear-btn {
   position: absolute;
@@ -3178,4 +3366,3166 @@ button.is-pressed,
     width: 100%;
     flex: 1 1 100%;
   }
+}
+
+.zukan-book,
+.zukan-book-stage,
+.zukan-book-page {
+  display: contents;
+}
+
+.zukan-book-page[hidden],
+.zukan-book-navigation[hidden],
+.zukan-book-turn-leaf[hidden] {
+  display: none !important;
+}
+
+.zukan-book-navigation {
+  display: none;
+}
+
+@media (orientation: landscape) {
+  #page-zukan.book-mode {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 112px);
+    min-height: 240px;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  #page-zukan.book-mode .zukan-book {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  #page-zukan.book-mode .zukan-book-stage {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    perspective: 1800px;
+    perspective-origin: 50% 50%;
+  }
+
+  #page-zukan.book-mode .zukan-book-page {
+    position: absolute;
+    inset: 0;
+    display: block;
+    overflow: auto;
+    padding: 14px 18px;
+    border: 1px solid rgba(160, 126, 67, 0.38);
+    border-radius: 7px;
+    background:
+      linear-gradient(90deg, rgba(151, 111, 54, 0.12), transparent 3%, transparent 97%, rgba(151, 111, 54, 0.1)),
+      repeating-linear-gradient(0deg, rgba(151, 111, 54, 0.025) 0 1px, transparent 1px 5px),
+      #fffdf3;
+    box-shadow:
+      inset 0 0 18px rgba(151, 111, 54, 0.08),
+      0 6px 16px rgba(46, 34, 17, 0.16);
+    scrollbar-color: rgba(165, 126, 61, 0.5) transparent;
+  }
+
+  #page-zukan.book-mode .zukan-book-page[hidden] {
+    display: none !important;
+  }
+
+  #page-zukan.book-mode .zukan-book-page-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(160, 126, 67, 0.35);
+    color: #6b542d;
+  }
+
+  #page-zukan.book-mode .zukan-book-page-heading h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  #page-zukan.book-mode #result {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  #page-zukan.book-mode #result .creature-group {
+    margin-bottom: 8px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.42);
+  }
+
+  #page-zukan.book-mode #result .creature-group-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #page-zukan.book-mode #result .zukan-book-card-hidden,
+  #page-zukan.book-mode #result .zukan-book-group-hidden {
+    display: none !important;
+  }
+
+  #page-zukan.book-mode .zukan-book-navigation {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    min-height: 44px;
+    padding-top: 6px;
+    color: #5f4a22;
+    font-weight: 700;
+  }
+
+  #page-zukan.book-mode .zukan-book-navigation button {
+    min-width: 98px;
+    padding: 7px 14px;
+    border: 1px solid rgba(147, 121, 74, 0.45);
+    border-radius: 999px;
+    background: #fffdf7;
+    color: #5f4a22;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  #page-zukan.book-mode .zukan-book-navigation button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  #page-zukan.book-mode .zukan-book-turn-leaf {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    display: block;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  #page-zukan.book-mode .zukan-book-turn-leaf[hidden] {
+    display: none !important;
+  }
+
+  #page-zukan.book-mode .zukan-book-turn-leaf.is-forward {
+    transform-origin: 0 50%;
+  }
+
+  #page-zukan.book-mode .zukan-book-turn-leaf.is-back {
+    transform-origin: 100% 50%;
+  }
+
+  #page-zukan.book-mode .zukan-book-turn-face {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid rgba(160, 126, 67, 0.42);
+    background:
+      linear-gradient(90deg, rgba(151, 111, 54, 0.15), transparent 5%, transparent 95%, rgba(151, 111, 54, 0.12)),
+      #fffdf3;
+    box-shadow: 0 5px 16px rgba(46, 34, 17, 0.18);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  #page-zukan.book-mode .zukan-book-turn-back {
+    transform: rotateY(180deg);
+  }
+
+  #page-zukan.book-mode .zukan-book-page-copy {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 14px 18px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+  body {
+    padding: 6px;
+  }
+
+  .top-nav {
+    display: flex;
+    position: sticky;
+    top: 0;
+    gap: 4px;
+    padding: 4px;
+  }
+
+  .bottom-nav {
+    display: none;
+  }
+
+  .nav-tabs .tab {
+    flex-direction: row;
+    min-height: 36px;
+    padding: 5px 3px;
+    font-size: 11px;
+  }
+
+  .nav-tabs .nav-tab-icon {
+    font-size: 15px;
+  }
+
+  .nav-tabs .nav-tab-label {
+    font-size: 10px;
+  }
+
+  .nav-drawer-btn {
+    width: 36px;
+    min-height: 36px;
+    height: 36px;
+  }
+
+  #page-zukan.book-mode {
+    height: calc(100dvh - 58px);
+    min-height: 180px;
+    padding: 6px;
+  }
+
+  #page-zukan.book-mode .zukan-book-page,
+  #page-zukan.book-mode .zukan-book-page-copy {
+    padding: 8px;
+  }
+
+  #page-zukan.book-mode .zukan-book-navigation {
+    min-height: 38px;
+    gap: 12px;
+    padding-top: 3px;
+  }
+
+  #page-zukan.book-mode .zukan-book-navigation button {
+    min-width: 82px;
+    padding: 5px 10px;
+  }
+}
+
+.book-shelf {
+  display: none;
+}
+
+.library-book-board,
+.library-book-paper {
+  display: none;
+}
+
+@media (orientation: landscape) {
+  html,
+  body {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    display: grid;
+    grid-template-columns: minmax(150px, 30vw) minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+    background:
+      radial-gradient(ellipse at 68% 50%, rgba(147, 104, 60, 0.18), transparent 58%),
+      linear-gradient(135deg, #1d1714, #100e0d 62%, #211814);
+  }
+
+  body::before,
+  .top-nav,
+  .bottom-nav,
+  #backToTop {
+    display: none !important;
+  }
+
+  #page-zukan .page-header,
+  #page-info .book-page-title,
+  #page-shell .page-header,
+  #page-zukan .status-summary,
+  #page-info .status-summary,
+  #page-shell .status-summary,
+  #page-zukan .filter-panel-toggle,
+  #page-info .filter-panel-toggle,
+  #page-shell .filter-panel-toggle,
+  #page-zukan .test-level-row,
+  #page-info .test-level-row,
+  #page-shell .test-level-row {
+    display: none !important;
+  }
+
+  #filterPanel1,
+  #filterPanel2,
+  #filterPanelShell {
+    display: block !important;
+  }
+
+  .book-shelf {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    min-width: 0;
+    height: 100dvh;
+    flex-direction: column;
+    gap: clamp(6px, 1.2vh, 12px);
+    padding: clamp(8px, 1.4vw, 22px);
+    overflow: hidden;
+    border-right: 5px solid #392419;
+    background:
+      linear-gradient(90deg, rgba(20, 10, 4, 0.5), transparent 12%, rgba(8, 4, 2, 0.22)),
+      repeating-linear-gradient(90deg, rgba(255, 220, 160, 0.025) 0 2px, transparent 2px 8px),
+      linear-gradient(145deg, #4a2d1d, #241711 72%);
+    box-shadow: inset -8px 0 16px rgba(0, 0, 0, 0.42);
+  }
+
+  .book-shelf-heading {
+    flex: 0 0 auto;
+    margin: 0;
+    color: #ead7ad;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: clamp(16px, 1.5vw, 22px);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-align: center;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  }
+
+  .book-shelf-books {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    gap: clamp(6px, 1vw, 12px);
+    min-height: 0;
+    perspective: 900px;
+  }
+
+  .book-selector {
+    position: relative;
+    display: flex;
+    width: min(100%, 132px);
+    max-height: 100%;
+    min-width: 0;
+    aspect-ratio: 0.66;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.4vh, 14px);
+    overflow: hidden;
+    padding: 12px 8px 12px 16px;
+    border: 1px solid rgba(232, 204, 151, 0.4);
+    border-right: 5px solid #d1bd95;
+    border-radius: clamp(2px, 0.4vw, 5px) clamp(2px, 0.6vw, 6px) clamp(2px, 0.6vw, 6px) clamp(2px, 0.4vw, 5px);
+    color: #f0dfbd;
+    background:
+      linear-gradient(90deg, rgba(10, 5, 2, 0.3) 0 12%, rgba(255, 255, 255, 0.12) 12.5% 14%, transparent 15%),
+      radial-gradient(ellipse at 68% 30%, rgba(255, 255, 255, 0.12), transparent 62%),
+      linear-gradient(145deg, var(--shelf-book, #493025), #211814 88%);
+    box-shadow:
+      inset 4px 0 0 rgba(245, 220, 169, 0.16),
+      inset -5px 0 0 rgba(40, 25, 16, 0.38),
+      0 8px 12px rgba(0, 0, 0, 0.46);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .book-selector::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 12%;
+    content: "";
+    border-right: 1px solid rgba(235, 205, 151, 0.48);
+    background: linear-gradient(90deg, rgba(8, 4, 2, 0.55), rgba(235, 205, 151, 0.12));
+    box-shadow: 3px 0 0 rgba(16, 8, 4, 0.28);
+    pointer-events: none;
+  }
+
+  .book-selector::after {
+    position: absolute;
+    inset: 4% 6% 4% 12%;
+    content: "";
+    border: 1px solid rgba(236, 206, 151, 0.42);
+    border-radius: clamp(1px, 0.2vw, 2px);
+    pointer-events: none;
+  }
+
+  .book-selector:nth-child(1) { --shelf-book: #3c4d69; }
+  .book-selector:nth-child(2) { --shelf-book: #49603b; }
+  .book-selector:nth-child(3) { --shelf-book: #754238; }
+  .book-selector:nth-child(4) { --shelf-book: #5e633a; }
+  .book-selector:nth-child(5) { --shelf-book: #8a4a60; }
+  .book-selector:nth-child(6) { --shelf-book: #56415d; }
+  .book-selector:nth-child(7) { --shelf-book: #725b2e; }
+  .book-selector:nth-child(8) { --shelf-book: #3f6275; }
+  .book-selector:nth-child(9) { --shelf-book: #59452e; }
+
+  html[data-active-book-id="fish"] { --active-book-name-color: #3c4d69; }
+  html[data-active-book-id="insect"] { --active-book-name-color: #49603b; }
+  html[data-active-book-id="bird"] { --active-book-name-color: #754238; }
+  html[data-active-book-id="gardening"] { --active-book-name-color: #5e633a; }
+  html[data-active-book-id="cooking"] { --active-book-name-color: #8a4a60; }
+  html[data-active-book-id="animals"] { --active-book-name-color: #56415d; }
+  html[data-active-book-id="recommendations"] { --active-book-name-color: #725b2e; }
+  html[data-active-book-id="cleaning"] { --active-book-name-color: #3f6275; }
+  html[data-active-book-id="settings"] { --active-book-name-color: #59452e; }
+
+  .book-selector:hover {
+    filter: brightness(1.13);
+  }
+
+  .book-selector:disabled,
+  .book-selector:disabled:hover {
+    cursor: not-allowed;
+    filter: grayscale(1);
+    opacity: 0.52;
+    transform: none;
+  }
+
+  .book-selector.active {
+    z-index: 1;
+    border-color: #f0d49a;
+    color: #fff3d4;
+    box-shadow:
+      inset 4px 0 0 #e7c77f,
+      0 0 0 2px rgba(231, 199, 127, 0.34),
+      0 12px 18px rgba(0, 0, 0, 0.62);
+    filter: brightness(1.2);
+    transform: translateY(-4px) rotateY(-5deg);
+  }
+
+  .book-selector-icon {
+    flex: 0 0 auto;
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1;
+    z-index: 1;
+  }
+
+  .book-selector-label {
+    display: -webkit-box;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: clamp(9px, 1vw, 13px);
+    line-height: 1.3;
+    text-align: center;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    z-index: 1;
+  }
+
+  main.library-book-surface {
+    --page-top: 2.6%;
+    --page-side: 1.5%;
+    --leather: url("./img/book/brown_leather_albedo_1k.jpg") center / cover no-repeat;
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 157.5dvh);
+    height: auto;
+    max-height: 96dvh;
+    aspect-ratio: 1.75;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 8px;
+    background: #5b3b25;
+    box-shadow:
+      0 26px 56px rgba(0, 0, 0, 0.58),
+      0 0 0 1px rgba(225, 194, 139, 0.48);
+    isolation: isolate;
+  }
+
+  .library-book-board {
+    display: block;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: 0;
+    width: 50%;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(34, 17, 8, 0.34), rgba(34, 17, 8, 0.34)),
+      radial-gradient(ellipse 80% 70% at 50% 45%, transparent 55%, rgba(18, 9, 4, 0.5)),
+      var(--leather),
+      #3c2416;
+  }
+
+  .library-book-board.is-left {
+    left: 0;
+    border-radius: 7px 0 0 7px;
+    box-shadow:
+      inset -8px 0 14px -6px rgba(10, 5, 2, 0.7),
+      0 24px 34px -10px rgba(0, 0, 0, 0.72),
+      -10px 14px 26px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .library-book-board.is-right {
+    left: 50%;
+    border-radius: 0 7px 7px 0;
+    box-shadow:
+      inset 8px 0 14px -6px rgba(10, 5, 2, 0.7),
+      0 24px 34px -10px rgba(0, 0, 0, 0.72),
+      10px 14px 26px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  .library-book-board::before {
+    position: absolute;
+    top: calc(var(--page-top) + 2px);
+    bottom: calc(var(--page-top) - 3px);
+    content: "";
+    background: repeating-linear-gradient(180deg, #ded0af 0 1px, #bcaa87 1px 2px);
+    pointer-events: none;
+  }
+
+  .library-book-board.is-left::before {
+    right: 0;
+    left: calc(var(--page-side) * 2 - 2px);
+    border-radius: 2px 0 0 2px;
+  }
+
+  .library-book-board.is-right::before {
+    right: calc(var(--page-side) * 2 - 2px);
+    left: 0;
+    border-radius: 0 2px 2px 0;
+  }
+
+  .library-book-paper {
+    position: absolute;
+    inset: var(--page-top) var(--page-side);
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    overflow: hidden;
+  }
+
+  .library-book-sheet {
+    min-width: 0;
+    background:
+      repeating-linear-gradient(2deg, rgba(90, 67, 43, 0.02) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(88deg, rgba(112, 82, 49, 0.018) 0 1px, transparent 1px 5px),
+      #e6d8bb;
+  }
+
+  .library-book-sheet.is-left-sheet {
+    border-radius: 3px 0 0 3px;
+  }
+
+  .library-book-sheet.is-right-sheet {
+    border-radius: 0 3px 3px 0;
+  }
+
+  main.library-book-surface::after {
+    position: absolute;
+    top: var(--page-top);
+    bottom: var(--page-top);
+    left: 50%;
+    z-index: 4;
+    width: clamp(12px, 2vw, 22px);
+    content: "";
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, rgba(79, 53, 33, 0.05), rgba(65, 43, 29, 0.2), rgba(255, 255, 255, 0.08));
+    pointer-events: none;
+  }
+
+  main.library-book-surface > .page {
+    position: absolute;
+    inset: var(--page-top) var(--page-side);
+    z-index: 2;
+    display: none;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    animation: none;
+  }
+
+  main.library-book-surface > .page.active {
+    display: block;
+  }
+
+  main.library-book-surface > #page-zukan.book-mode.active {
+    display: block;
+    top: var(--page-top);
+    right: var(--page-side);
+    bottom: var(--page-top);
+    left: var(--page-side);
+    width: auto;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  main.library-book-surface > #page-zukan.book-mode:not(.active) {
+    display: none;
+  }
+
+  .library-book-spread {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .library-book-column {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    padding: clamp(8px, 1.3vw, 18px);
+    color: #38281d;
+    scrollbar-color: rgba(121, 86, 45, 0.48) transparent;
+  }
+
+  .library-book-column-left {
+    border-right: 1px solid rgba(107, 76, 48, 0.18);
+    box-shadow: inset -10px 0 16px -16px rgba(59, 36, 20, 0.8);
+  }
+
+  .library-book-column-right {
+    box-shadow: inset 10px 0 16px -16px rgba(59, 36, 20, 0.8);
+  }
+
+  .library-book-column h1,
+  .library-book-column h2 {
+    margin: 0 0 8px;
+    color: #594126;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: clamp(14px, 1.5vw, 20px);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .library-book-column p {
+    margin: 0 0 8px;
+  }
+
+  .library-book-column .filter-panel[hidden] {
+    display: none !important;
+  }
+
+  .library-book-column .result {
+    min-width: 0;
+    min-height: 100%;
+    overflow: auto;
+    padding: 0;
+    background: transparent;
+  }
+
+  #page-test .library-book-column-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #testResult,
+  #recommendPage2 {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  #page-zukan.book-mode .zukan-book,
+  #page-zukan.book-mode .zukan-book-stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  #page-zukan.book-mode .zukan-book-stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #page-zukan.book-mode .zukan-book-page {
+    position: relative;
+    inset: auto;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: auto;
+    padding: clamp(8px, 1.3vw, 18px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    scrollbar-color: rgba(121, 86, 45, 0.48) transparent;
+  }
+
+  #page-zukan.book-mode .zukan-search-page {
+    border-right: 1px solid rgba(107, 76, 48, 0.18);
+    box-shadow: inset -10px 0 16px -16px rgba(59, 36, 20, 0.8);
+  }
+
+  #page-zukan.book-mode .zukan-cards-page {
+    box-shadow: inset 10px 0 16px -16px rgba(59, 36, 20, 0.8);
+  }
+
+  #page-zukan.book-mode .zukan-book-page[hidden] {
+    display: none !important;
+  }
+
+  #page-zukan.book-mode .page-header h1 {
+    font-size: clamp(14px, 1.5vw, 20px);
+  }
+
+  #page-zukan.book-mode #result {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 0;
+    overflow: auto;
+  }
+
+  #page-zukan.book-mode #result .creature-group {
+    margin-bottom: 8px;
+    padding: 8px;
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  #page-zukan.book-mode #result .creature-group-content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #page-zukan.book-mode #result .zukan-book-card-hidden,
+  #page-zukan.book-mode #result .zukan-book-group-hidden {
+    display: initial;
+  }
+
+  #page-cat > h2,
+  #page-cat > .cat-help,
+  #page-cat > .animal-type-selector,
+  #page-cat > #animalStickyNameBar {
+    position: absolute;
+    left: 0;
+    width: 50%;
+    padding-right: 16px;
+    padding-left: clamp(8px, 1.3vw, 18px);
+  }
+
+  #page-cat > h2 {
+    top: 0;
+    padding-top: clamp(8px, 1.3vw, 18px);
+    font-size: clamp(14px, 1.5vw, 20px);
+  }
+
+  #page-cat > .cat-help {
+    top: clamp(33px, 5vw, 48px);
+    margin: 0;
+    font-size: 0.82rem;
+  }
+
+  #page-cat > .animal-type-selector {
+    top: clamp(56px, 8vw, 76px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 12px;
+  }
+
+  #page-cat > .animal-type-selector select {
+    min-width: 0;
+    flex: 1;
+  }
+
+  #page-cat > #animalStickyNameBar {
+    display: none !important;
+  }
+
+  #animalSection-cat[hidden],
+  #animalSection-dog[hidden],
+  #animalSection-wild[hidden] {
+    display: none !important;
+  }
+
+  #animalSection-cat:not([hidden]),
+  #animalSection-dog:not([hidden]),
+  #animalSection-wild:not([hidden]) {
+    display: contents;
+  }
+
+  #page-cat .cat-controls {
+    position: absolute;
+    top: clamp(90px, 13vw, 112px);
+    bottom: 0;
+    left: 0;
+    width: 50%;
+    overflow: auto;
+    margin: 0;
+    padding: 8px clamp(8px, 1.3vw, 18px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  #page-cat #resultPage3,
+  #page-cat #resultPageDog,
+  #page-cat #resultPageWild {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: auto;
+    padding: clamp(8px, 1.3vw, 18px);
+  }
+
+  #page-cat::after {
+    position: absolute;
+    top: 8px;
+    left: calc(50% + 16px);
+    color: #6b542d;
+    content: "動物図鑑";
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 15px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+  .book-shelf {
+    gap: 5px;
+    padding: 6px;
+  }
+
+  .book-shelf-heading {
+    font-size: 14px;
+  }
+
+  .book-shelf-books {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .book-selector {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    gap: 5px;
+    padding: 6px 4px 6px 10px;
+  }
+
+  .book-selector-icon {
+    font-size: 18px;
+  }
+
+  .book-selector-label {
+    font-size: 10px;
+  }
+
+}
+
+@media (orientation: landscape) {
+  #zukanCardsPage.book-paged-results,
+  .library-book-column-right.book-paged-results {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding-right: 34px;
+    padding-left: 34px;
+    touch-action: pan-y;
+  }
+
+  .book-paged-result-list {
+    position: relative;
+    display: block !important;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  #page-zukan.book-mode #result.book-paged-result-list,
+  .library-book-column-right.book-paged-results .book-paged-result-list {
+    overflow: hidden;
+  }
+
+  #page-zukan.book-mode #result.book-paged-result-list > .creature-group {
+    margin-bottom: 0;
+  }
+
+  .book-paged-result-list > .creature-group {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    overflow: hidden;
+    margin: 0;
+    padding: 6px;
+  }
+
+  .book-paged-result-list .creature-group h2 {
+    flex: 0 0 auto;
+    margin: 0 0 4px;
+    padding: 3px 6px;
+    font-size: 12px;
+  }
+
+  .book-paged-result-list .creature-group-content {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+    gap: 6px;
+    overflow: hidden;
+  }
+
+  .book-paged-result-list .page2-subgroup {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .book-paged-result-list .page2-subgroup-title {
+    flex: 0 0 auto;
+    margin: 2px 0 4px;
+    font-size: 11px;
+  }
+
+  .book-paged-result-list .creature-group[hidden],
+  .book-paged-result-list .creature-group-content[hidden],
+  .book-paged-result-list .page2-subgroup[hidden],
+  .book-paged-result-list .season-event-sub[hidden],
+  .book-paged-result-list .page2-subgroup-title[hidden] {
+    display: none !important;
+  }
+
+  .book-paged-result-list .card {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .book-paged-result-list .card-inner {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .book-paged-result-list .card-front,
+  .book-paged-result-list .card-back {
+    min-height: 0;
+    gap: 3px;
+    overflow: hidden;
+    padding: 6px;
+  }
+
+  .book-paged-result-list .card-creature-front .card-header {
+    flex-basis: clamp(16px, 15%, 28px);
+  }
+
+  .book-paged-result-list .card-creature-main {
+    flex-basis: clamp(40px, 38%, 72px);
+  }
+
+  .book-paged-result-list .card-front .place-badges-container,
+  .book-paged-result-list .card-front .meta,
+  .book-paged-result-list .card-front .fish-use-icons,
+  .book-paged-result-list .card-front .cat-card-info,
+  .book-paged-result-list .card-front .note {
+    display: none !important;
+  }
+
+  .book-paged-result-list .card-img {
+    flex: 0 0 auto;
+    height: clamp(34px, 8vh, 60px);
+  }
+
+  .book-paged-result-list .card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .book-paged-result-list .card-name {
+    overflow: hidden;
+    font-size: 0.78rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .book-paged-result-list .card-category {
+    overflow: hidden;
+    font-size: 0.62rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .book-paged-result-list .card-control-row {
+    flex: 0 0 auto;
+    gap: 4px;
+    margin-top: auto;
+    font-size: 0.62rem;
+  }
+
+  .book-paged-result-list .card-flip::after {
+    display: none;
+  }
+
+  .book-paged-result-list .card-flip.flipped {
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    height: auto;
+  }
+
+  .book-paged-result-list .card-flip.flipped .card-inner {
+    height: 100%;
+  }
+
+  .book-page-indicator {
+    position: absolute;
+    right: 38px;
+    bottom: 3px;
+    z-index: 25;
+    color: #705b37;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: 10px;
+    pointer-events: none;
+  }
+}
+
+@media (orientation: landscape) {
+  main.library-book-surface {
+    --card-surface: #d7c8a9;
+    --bg-paper: #d3c09a;
+    --ring: #755d3d;
+  }
+
+  .book-selector-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .book-selector-icon img {
+    display: block;
+    width: clamp(30px, 6vh, 58px);
+    height: clamp(30px, 6vh, 58px);
+    object-fit: contain;
+    filter: saturate(0.78) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.34));
+  }
+
+  .library-book-column {
+    background: rgba(91, 62, 34, 0.035);
+  }
+
+  .library-book-surface .search-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    align-items: center;
+    gap: 5px 8px;
+  }
+
+  .library-book-surface .search-input-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .library-book-surface .page2-search-inputs {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: none;
+  }
+
+  .library-book-surface .search-input-wrap input {
+    width: 100%;
+  }
+
+  #page-zukan.book-mode #searchInput {
+    width: 100%;
+  }
+
+  #filterPanel1 .controls-season-row {
+    flex-wrap: nowrap;
+  }
+
+  #filterPanel1 > .controls-place-row {
+    flex-wrap: nowrap;
+  }
+
+  #filterPanel1 .controls-place-row .place-filter-control {
+    flex: 1 1 0;
+  }
+
+  #filterPanel2 .page2-season-sort-row,
+  #filterPanel2 .page2-season-sort-row > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #filterPanel2 .page2-season-selects {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+  }
+
+  #filterPanel2 .page2-season-selects > select {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .library-book-surface .controls {
+    border-color: rgba(107, 78, 42, 0.32);
+    background: rgba(107, 78, 42, 0.1);
+  }
+
+  .library-book-surface .controls select,
+  .library-book-surface .search-box input,
+  .library-book-surface .sort-inline-select,
+  .library-book-surface .reset-filter-btn {
+    border-color: rgba(107, 78, 42, 0.42);
+    background: #e0d0ad;
+    color: #3d2c1d;
+  }
+
+  .library-book-surface button {
+    border-color: #887452;
+    background: linear-gradient(180deg, #c5b38f, #ad9973) !important;
+    color: #40321f;
+  }
+
+  .library-book-surface button:hover {
+    background: linear-gradient(180deg, #d0bf9d, #bba681) !important;
+  }
+
+  .library-book-surface button.active,
+  .library-book-surface button[aria-pressed="true"] {
+    border-color: #6f593a;
+    background: linear-gradient(180deg, #8b7555, #735d40) !important;
+    color: #f4ead5;
+  }
+
+  .library-book-surface button:disabled {
+    background: #b5a789 !important;
+    color: #70634d;
+  }
+
+  .library-book-column h1,
+  .library-book-column h2,
+  .library-book-surface .controls label,
+  .library-book-surface .sort-inline-label,
+  .library-book-surface .season-event-sub {
+    color: #59452e;
+  }
+
+  .book-paged-result-list .creature-group h2,
+  .book-paged-result-list .creature-group h3 {
+    border: 1px solid rgba(89, 69, 46, 0.34);
+    background: linear-gradient(90deg, #9a8562, #b5a17d);
+    color: #3e301e;
+  }
+
+  .book-paged-result-list .card-front,
+  .book-paged-result-list .card-back {
+    border-color: rgba(91, 72, 47, 0.34);
+    color: #433a2b;
+  }
+
+  .book-paged-result-list .card-time-row,
+  .book-paged-result-list .card-weather-row {
+    min-height: 20px;
+    margin-top: 1px;
+    padding-top: 0;
+    gap: 2px;
+    border: 0;
+  }
+
+  .book-paged-result-list .card-row-label {
+    display: none;
+  }
+
+  .book-paged-result-list .card-time-badge,
+  .book-paged-result-list .card-weather-chip {
+    width: clamp(15px, 2.2vw, 22px);
+    height: clamp(15px, 2.2vw, 22px);
+  }
+
+  .book-paged-result-list .card-time-badge {
+    border-color: rgba(91, 72, 47, 0.35);
+    font-size: clamp(0.72rem, 1.4vw, 0.95rem);
+  }
+
+  .book-paged-result-list .card-time-badge--on,
+  .book-paged-result-list .card-weather-chip {
+    background: #e3d7bd;
+    color: #554630;
+  }
+
+  .book-paged-result-list .card-time-start,
+  .book-paged-result-list .card-time-end {
+    font-size: 0.34rem;
+  }
+
+  .book-paged-result-list .card-time-row,
+  .book-paged-result-list .card-weather-row {
+    flex: 0 0 auto;
+  }
+
+  #page-zukan.book-mode #result .creature-group {
+    background: rgba(91, 62, 34, 0.1);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+  .book-selector-icon img {
+    width: clamp(24px, 6vh, 36px);
+    height: clamp(24px, 6vh, 36px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 400px) {
+  .book-paged-result-list .card-front,
+  .book-paged-result-list .card-back {
+    gap: 1px;
+    padding: 4px;
+  }
+
+  .book-paged-result-list .card-creature-front .card-header {
+    flex-basis: clamp(14px, 15%, 20px);
+  }
+
+  .book-paged-result-list .card-creature-main {
+    flex-basis: clamp(26px, 36%, 46px);
+  }
+
+  .book-paged-result-list .card-img {
+    height: 24px;
+  }
+
+  .book-paged-result-list .card-time-row,
+  .book-paged-result-list .card-weather-row {
+    min-height: 15px;
+  }
+
+  .book-paged-result-list .card-time-badge,
+  .book-paged-result-list .card-weather-chip {
+    width: 15px;
+    height: 15px;
+  }
+
+  .book-paged-result-list .card-time-start,
+  .book-paged-result-list .card-time-end {
+    font-size: 0.3rem;
+  }
+
+  .book-paged-result-list .card-control-row {
+    gap: 2px;
+    font-size: 0.54rem;
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait) {
+  body {
+    min-height: 100dvh;
+    padding: 14px 8px calc(104px + env(safe-area-inset-bottom));
+  }
+
+  .bottom-nav {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  #page-zukan {
+    --page-bg-size: auto 9rem;
+    padding: 16px 14px 20px;
+  }
+
+  #page-zukan .page-header {
+    margin-bottom: 16px;
+    padding: 8px 0 12px;
+  }
+
+  #page-zukan .page-header #zukan-title {
+    max-width: 70%;
+    font-size: clamp(1.05rem, 4.8vw, 1.25rem);
+    line-height: 1.35;
+  }
+
+  #page-zukan .search-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .page2-search-inputs {
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+  }
+
+  #page-zukan .search-input-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  #page-zukan .search-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  #page-zukan #resetFilterBtn {
+    flex: 0 0 auto;
+    min-height: 40px;
+  }
+
+  #page-zukan .sort-inline-label {
+    margin: 0;
+    font-size: 12px;
+  }
+
+  #page-zukan .sort-inline-select {
+    flex: 1 1 120px;
+    width: auto;
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  #page-zukan .filter-panel-toggle {
+    width: 100%;
+    min-height: 44px;
+    margin-bottom: 8px;
+  }
+
+  #page-zukan #filterPanel1 {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .book-paged-result-list .card-creature-front .card-header {
+    flex-basis: 40px;
+    min-height: 40px;
+  }
+
+  .book-paged-result-list .card-creature-front .card-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: clamp(0.75rem, 3.8vw, 0.9rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .book-paged-result-list .card-location-value {
+    font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+    -webkit-line-clamp: 3;
+  }
+
+  .book-paged-result-list .card-row-label {
+    font-size: 0.7rem;
+  }
+
+  .book-paged-result-list .card-time-start,
+  .book-paged-result-list .card-time-end {
+    font-size: 0.5rem;
+  }
+
+  .book-paged-result-list .card-time-label {
+    font-size: 0.7rem;
+  }
+
+  .book-paged-result-list .card-control-row {
+    font-size: 0.8rem;
+  }
+}
+
+@media (orientation: landscape) {
+  .library-book-surface :is(button, input, select, textarea) {
+    font-size: max(12px, 1em) !important;
+  }
+
+  .library-book-surface :is(label, p, a, span, small, li, .card-name, .card-category, .card-control-row, .card-location-value, .food-chip-text, .meta, .rarity-list, .book-page-indicator) {
+    font-size: max(12px, 1em) !important;
+  }
+
+  .library-book-surface h1,
+  .library-book-surface h2,
+  .library-book-surface h3,
+  .library-book-surface h4 {
+    font-size: max(14px, 1em) !important;
+  }
+
+  .library-book-surface .card-flip::after {
+    font-size: 12px;
+  }
+
+  .book-selector-label,
+  .book-paged-result-list .card-creature-front .card-name,
+  .book-paged-result-list .card-location-value,
+  .book-paged-result-list .card-category,
+  .book-paged-result-list .card-control-row,
+  .book-paged-result-list .card-row-label {
+    font-size: 12px;
+  }
+
+  .book-paged-result-list .card-creature-front .card-header {
+    flex-basis: 30px;
+  }
+
+  .book-paged-result-list .card-creature-front .card-name {
+    display: -webkit-box;
+    overflow: hidden;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .book-paged-result-list .card-location-value {
+    overflow-wrap: anywhere;
+    -webkit-line-clamp: 4;
+  }
+
+  .book-paged-result-list .card-time-start,
+  .book-paged-result-list .card-time-end {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .library-book-surface,
+  .library-book-surface * {
+    scrollbar-width: none;
+  }
+
+  .library-book-surface *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .book-page-indicator {
+    font-size: 12px;
+  }
+}
+
+@media (orientation: landscape) {
+  .book-paged-result-list .card-creature-front .card-header {
+    flex-basis: max(30px, 2.3em);
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1100px) {
+  #page-zukan.book-mode #result .creature-group-content,
+  #resultPage2.book-paged-result-list .creature-group-content,
+  #resultShell.book-paged-result-list .creature-group-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .book-paged-result-list .card-creature-front .card-name {
+    font-size: 16px !important;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 600px) {
+  #page-zukan.book-mode #result .creature-group-content,
+  #resultPage2.book-paged-result-list .creature-group-content,
+  #resultShell.book-paged-result-list .creature-group-content {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .book-paged-result-list .card-creature-front .card-header {
+    flex-basis: clamp(30px, 35%, 46px);
+  }
+}
+
+@media (orientation: landscape) {
+  #page-zukan.book-mode .zukan-search-page {
+    container-type: inline-size;
+    --zukan-control-font-size: clamp(12px, calc(1vw + 6px), 16px);
+  }
+
+  @container (max-width: 460px) {
+    .zukan-search-page .search-box {
+      grid-template-columns: max-content max-content minmax(0, 1fr);
+    }
+
+    .zukan-search-page .filter-toggle {
+      padding: 5px 6px;
+      font-size: var(--zukan-control-font-size) !important;
+    }
+
+    .zukan-search-page .search-box input,
+    .zukan-search-page .search-box button,
+    .zukan-search-page .sort-inline-label,
+    .zukan-search-page .sort-inline-select,
+    #filterPanel1 label,
+    #filterPanel1 select {
+      font-size: var(--zukan-control-font-size) !important;
+    }
+
+    .zukan-search-page .search-box input {
+      padding: 7px 9px;
+    }
+
+    .zukan-search-page .reset-filter-btn,
+    .zukan-search-page .sort-inline-select {
+      padding: 5px 8px;
+    }
+
+    .zukan-search-page #resetFilterBtn {
+      justify-self: start;
+      width: auto;
+    }
+
+    #filterPanel1 {
+      gap: 6px;
+      padding: 8px;
+    }
+
+    #filterPanel1 select {
+      min-height: 34px;
+    }
+  }
+
+  @container (max-width: 320px) {
+    .zukan-status-buttons {
+      display: grid;
+      grid-template-columns:
+        minmax(28px, 1.2fr)
+        minmax(20px, 0.9fr)
+        minmax(50px, 2fr)
+        minmax(20px, 0.8fr);
+      gap: 3px;
+    }
+
+    .zukan-search-page .filter-toggle {
+      width: 100%;
+      min-width: 0;
+      padding: 6px 1px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .zukan-search-page .search-box {
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 6px 8px;
+      min-width: 0;
+    }
+
+    .zukan-search-page .search-input-wrap {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    .zukan-search-page .search-input-wrap input {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+
+    .zukan-search-page #resetFilterBtn {
+      grid-column: 1 / -1;
+      justify-self: start;
+      width: auto;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .zukan-search-page .sort-inline-label {
+      grid-column: 1;
+      min-width: 0;
+      white-space: nowrap;
+    }
+
+    .zukan-search-page .sort-inline-select {
+      grid-column: 2;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    #filterPanel1 .controls-season-row,
+    #filterPanel1 > .controls-place-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 8px;
+      width: 100%;
+    }
+
+    #filterPanel1 .controls-season-row > div,
+    #filterPanel1 .controls-place-row .place-filter-control {
+      width: 100%;
+      min-width: 0;
+      flex: none;
+    }
+
+    #filterPanel1 .controls-season-row label,
+    #filterPanel1 .controls-place-row label {
+      white-space: nowrap;
+    }
+
+    #filterPanel1 .controls-season-row select,
+    #filterPanel1 .controls-place-row select {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  @container (max-width: 260px) {
+    .zukan-search-page .filter-toggle {
+      padding: 4px 5px;
+    }
+
+    .zukan-search-page .search-box input,
+    .zukan-search-page .search-box button,
+    .zukan-search-page .sort-inline-label,
+    .zukan-search-page .sort-inline-select,
+    #filterPanel1 label,
+    #filterPanel1 select {
+      font-size: var(--zukan-control-font-size) !important;
+    }
+
+    .zukan-search-page .search-box input {
+      padding: 6px 8px;
+    }
+
+    .zukan-search-page .reset-filter-btn,
+    .zukan-search-page .sort-inline-select {
+      padding: 4px 6px;
+    }
+
+    #filterPanel1 {
+      gap: 5px;
+      padding: 6px;
+    }
+
+    #filterPanel1 select {
+      min-height: 30px;
+    }
+
+    #filterPanel1 .controls-season-row,
+    #filterPanel1 > .controls-place-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+@media (orientation: landscape) {
+  body {
+    grid-template-columns: minmax(170px, 30vw) minmax(0, 1fr);
+  }
+
+  .book-shelf {
+    width: auto;
+    min-width: 0;
+    height: 100dvh;
+    padding: clamp(8px, 1.2vw, 18px);
+  }
+
+  .book-shelf-home,
+  .book-shelf-detail {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: clamp(8px, 1.2vh, 14px);
+  }
+
+  .book-shelf-home[hidden],
+  .book-shelf-detail[hidden],
+  .book-shelf-control-group[hidden] {
+    display: none !important;
+  }
+
+  .book-shelf-books {
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    justify-content: stretch;
+    align-items: stretch;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .book-shelf-core,
+  .book-shelf-additions {
+    --book-shelf-column-size: min(
+      172px,
+      calc(min(80px, 11.2dvh) + 7.2vw)
+    );
+    --book-shelf-row-size: calc(
+      min(200px, 28dvh) + clamp(0px, calc(2.2vh - 9px), 6px)
+    );
+    display: grid;
+    grid-template-rows: repeat(3, var(--book-shelf-row-size));
+    grid-auto-flow: column;
+    grid-auto-columns: var(--book-shelf-column-size);
+    align-content: center;
+    justify-content: center;
+    justify-items: center;
+    gap: clamp(3px, 0.5vh, 6px) clamp(3px, 0.6vw, 8px);
+    min-height: 0;
+  }
+
+  .book-shelf-core {
+    grid-column: 2;
+    grid-row: 1;
+    grid-template-columns: repeat(3, minmax(0, var(--book-shelf-column-size)));
+    grid-auto-flow: row;
+  }
+
+  .book-shelf-additions {
+    grid-column: 3;
+    grid-row: 1;
+    width: max-content;
+    justify-self: start;
+    margin-left: clamp(8px, 1.4vw, 18px);
+  }
+
+  .book-selector {
+    width: auto;
+    height: 100%;
+    max-height: min(200px, 28dvh);
+    max-width: 100%;
+    aspect-ratio: 4 / 5;
+    align-self: center;
+    gap: clamp(4px, 0.8vh, 10px);
+    padding: clamp(6px, 1.2vh, 10px) clamp(4px, 0.7vw, 10px);
+  }
+
+  .book-selector-icon {
+    font-size: clamp(24px, 8vh, 58px);
+  }
+
+  .book-selector-icon img {
+    width: clamp(24px, 8vh, 58px);
+    height: clamp(24px, 8vh, 58px);
+  }
+
+  .book-selector-label {
+    font-size: clamp(12px, calc(0.6vw + 7px), 16px);
+  }
+
+  .book-shelf-detail {
+    overflow: hidden;
+  }
+
+  .book-shelf-header {
+    display: flex;
+    align-items: center;
+    gap: clamp(2px, 0.5vw, 6px);
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .book-shelf-back {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    min-height: 32px;
+    padding: 4px 8px;
+    border: 1px solid rgba(232, 204, 151, 0.45);
+    border-radius: 6px;
+    color: #fff3d4;
+    background: rgba(15, 9, 5, 0.35);
+    font-size: clamp(12px, calc(1vw + 6px), 16px);
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .book-shelf-header .reset-filter-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: clamp(12px, calc(1vw + 6px), 16px);
+    text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    .book-shelf-header {
+      gap: 2px;
+    }
+
+    .book-shelf-back,
+    .book-shelf-header .reset-filter-btn {
+      flex: 1 1 auto;
+      padding-right: 2px;
+      padding-left: 2px;
+    }
+  }
+
+  .book-shelf-book-title {
+    position: absolute;
+    flex: 0 0 auto;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+    color: #ead7ad;
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+    font-size: clamp(15px, calc(1vw + 8px), 20px);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .book-shelf-controls {
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 2px;
+    color: #f0dfbd;
+    scrollbar-width: none;
+  }
+
+  .book-shelf-controls [hidden] {
+    display: none !important;
+  }
+
+  .book-shelf-controls::-webkit-scrollbar {
+    display: none;
+  }
+
+  .book-shelf-controls :is(button, input, select, textarea, label, p, span) {
+    font-size: clamp(12px, calc(1vw + 6px), 16px) !important;
+  }
+
+  .book-shelf-controls .view-switch,
+  .book-shelf-controls .status-buttons,
+  .book-shelf-controls .search-box,
+  .book-shelf-controls .controls,
+  .book-shelf-controls .cat-controls,
+  .book-shelf-controls .test-goal-row,
+  .book-shelf-controls .test-hobby-filter-row {
+    min-width: 0;
+    margin: 0 0 10px;
+  }
+
+  .book-shelf-controls .view-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .book-shelf-controls .status-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+    gap: 6px;
+  }
+
+  .book-shelf-controls .zukan-status-buttons {
+    grid-template-columns:
+      minmax(28px, 1.2fr)
+      minmax(20px, 0.9fr)
+      minmax(50px, 2fr)
+      minmax(20px, 0.8fr);
+    gap: 3px;
+    margin-bottom: 0;
+  }
+
+  .book-shelf-controls .status-buttons .filter-toggle {
+    min-width: 0;
+    padding-right: 2px;
+    padding-left: 2px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .book-shelf-controls .zukan-status-buttons > .filter-toggle {
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+
+  .book-shelf-controls .status-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0 0 8px;
+  }
+
+  .book-shelf-controls .zukan-status-summary {
+    display: none !important;
+  }
+
+  .book-shelf-controls #activeChips2,
+  .book-shelf-controls #activeChipsShell {
+    display: none !important;
+  }
+
+  .book-shelf-controls[data-book-id="gardening"] :is(
+      .status-summary,
+      .sort-inline-label,
+      .sort-inline-select,
+      .test-level-row
+    ),
+  .book-shelf-controls[data-book-id="cooking"] :is(
+      .status-summary,
+      .sort-inline-label,
+      .sort-inline-select,
+      .test-level-row
+    ),
+  .book-shelf-controls[data-book-id="cleaning"] :is(
+      .status-summary,
+      .sort-inline-label,
+      .sort-inline-select,
+      .test-level-row
+    ) {
+    display: none !important;
+  }
+
+  .book-shelf-controls #resetFilterBtn {
+    padding: 5px 8px;
+  }
+
+  .book-shelf-controls .search-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    gap: 6px;
+  }
+
+  .book-shelf-controls .search-input-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .book-shelf-controls .page2-search-inputs {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .book-shelf-controls .zukan-search-box .zukan-name-search-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .book-shelf-controls .search-input-wrap input,
+  .book-shelf-controls .search-box select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .book-shelf-controls .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+    border: 1px solid rgba(232, 204, 151, 0.28);
+    border-radius: 8px;
+    background: rgba(15, 9, 5, 0.25);
+  }
+
+  .book-shelf-controls .controls :is(div, label, select) {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .book-shelf-controls .controls select,
+  .book-shelf-controls .cat-controls input,
+  .book-shelf-controls .cat-controls select {
+    min-height: 34px;
+    padding: 5px 7px;
+  }
+
+  .book-shelf-controls .test-level-items,
+  .book-shelf-controls .test-level-row,
+  .book-shelf-controls .controls-place-row,
+  .book-shelf-controls .test-time-weather,
+  .book-shelf-controls .cat-search-row,
+  .book-shelf-controls .cat-name-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .book-shelf-controls .bio-hobby-level-control {
+    display: none !important;
+  }
+
+  .book-shelf-controls .test-level-item,
+  .book-shelf-controls .controls-season-row > div,
+  .book-shelf-controls .place-filter-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .book-shelf-controls .test-goal-row,
+  .book-shelf-controls .test-hobby-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .book-shelf-controls .test-goal-btn,
+  .book-shelf-controls .test-hobby-btn,
+  .book-shelf-controls .filter-toggle,
+  .book-shelf-controls .cat-tab {
+    min-width: 0;
+    padding: 6px 8px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .book-shelf-controls .book-shelf-no-conditions {
+    margin: 0;
+    padding: 10px;
+    color: #ead7ad;
+    text-align: center;
+  }
+
+  .book-shelf-header .book-shelf-back,
+  .book-shelf-header .reset-filter-btn,
+  .book-shelf-controls :is(button, input, select) {
+    border-color: rgba(195, 170, 130, 0.42);
+    background-color: #4b4234;
+    color: #f0e3c9;
+  }
+
+  .book-shelf-header .book-shelf-back:hover,
+  .book-shelf-header .reset-filter-btn:hover,
+  .book-shelf-controls .reset-filter-btn:hover,
+  .book-shelf-controls button:not(.filter-toggle):hover:not(:disabled),
+  .book-shelf-controls .filter-toggle:not(.active):not(.filter-mode-toggle):hover {
+    background-color: #5b4f3d;
+  }
+
+  .book-shelf-controls .filter-toggle.active {
+    border-color: #9c8155;
+    background-color: #7b6642;
+    color: #fff0d0;
+  }
+
+  .book-shelf-controls .filter-toggle.active:hover {
+    background-color: #89734d;
+  }
+
+  .book-shelf-controls .filter-mode-toggle[data-mode="or"] {
+    border-color: #3b5363;
+    background-color: #435c6e;
+    color: #edf3f5;
+  }
+
+  .book-shelf-controls .filter-mode-toggle[data-mode="and"] {
+    border-color: #654342;
+    background-color: #76504f;
+    color: #f5e8e4;
+  }
+
+  .book-shelf-controls .filter-mode-toggle[data-mode="or"]:hover {
+    background-color: #526a79;
+  }
+
+  .book-shelf-controls .filter-mode-toggle[data-mode="and"]:hover {
+    background-color: #855b59;
+  }
+
+  .book-shelf-controls :is(
+    #searchInput,
+    #searchInputPage2,
+    #ingredientSearchInputPage2,
+    #searchInputShell
+  ) {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid rgba(195, 170, 130, 0.42);
+    border-radius: 10px;
+    background-color: #40382d;
+    color: #f0e3c9;
+  }
+
+  .book-shelf-controls :is(
+    #searchInputPage2,
+    #ingredientSearchInputPage2,
+    #searchInputShell
+  ) {
+    padding-right: 30px;
+  }
+
+  .book-shelf-controls
+    :is(
+      #searchInput,
+      #searchInputPage2,
+      #ingredientSearchInputPage2,
+      #searchInputShell
+    )::placeholder {
+    color: #bcae92;
+    opacity: 1;
+  }
+
+  .book-shelf-controls select {
+    color-scheme: dark;
+  }
+
+  .book-shelf-controls select option {
+    background-color: #40382d;
+    color: #f0e3c9;
+  }
+
+  main.library-book-surface {
+    align-self: stretch;
+    justify-self: stretch;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    aspect-ratio: auto;
+    overflow: hidden;
+    border-radius: 0;
+  }
+
+  html[data-book-open="false"] #heartpiaBook {
+    display: none !important;
+  }
+
+  html[data-book-open="false"] .book-shelf {
+    grid-column: 1 / -1;
+    border-right: 0;
+  }
+
+  main.library-book-surface > .page.book-mode {
+    display: block;
+    inset: 2.6% 1.5%;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .page.book-mode .book-spread-navigation[hidden] {
+    display: none !important;
+  }
+
+  .book-spread-navigation {
+    position: absolute;
+    z-index: 40;
+    right: 0;
+    bottom: 1px;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 2vw, 28px);
+    height: 34px;
+    pointer-events: none;
+  }
+
+  #page-zukan.book-mode .book-spread-navigation button,
+  #page-info.book-mode .book-spread-navigation button,
+  #page-shell.book-mode .book-spread-navigation button {
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    border: 1px solid rgba(58, 48, 35, 0.65);
+    border-radius: 50%;
+    color: #f0e3c9;
+    background: rgba(75, 66, 52, 0.94) !important;
+    font-size: 24px !important;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  #page-zukan.book-mode .book-spread-navigation button:hover:not(:disabled),
+  #page-info.book-mode .book-spread-navigation button:hover:not(:disabled),
+  #page-shell.book-mode .book-spread-navigation button:hover:not(:disabled) {
+    background: rgba(91, 79, 61, 0.98) !important;
+  }
+
+  #page-zukan.book-mode .book-spread-navigation button:disabled,
+  #page-info.book-mode .book-spread-navigation button:disabled,
+  #page-shell.book-mode .book-spread-navigation button:disabled {
+    background: rgba(64, 56, 45, 0.9) !important;
+    color: #bcae92;
+    opacity: 0.78;
+    cursor: default;
+  }
+
+  .book-page-indicator {
+    color: #705b37;
+    font-size: clamp(12px, calc(1vw + 6px), 16px) !important;
+    pointer-events: none;
+  }
+
+  #page-zukan.book-mode .zukan-book,
+  #page-zukan.book-mode .zukan-book-stage {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  #page-zukan.book-mode .zukan-search-page {
+    display: none !important;
+  }
+
+  #page-zukan.book-mode .zukan-cards-page {
+    position: absolute;
+    inset: 0;
+    display: flex !important;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #page-info.book-mode .library-book-spread,
+  #page-shell.book-mode .library-book-spread,
+  #page-test.book-mode .library-book-spread {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #page-info.book-mode .library-book-column-left,
+  #page-shell.book-mode .library-book-column-left,
+  #page-test.book-mode .library-book-column-left {
+    display: none;
+  }
+
+  #page-info.book-mode .library-book-column-right,
+  #page-shell.book-mode .library-book-column-right,
+  #page-test.book-mode .library-book-column-right {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #page-zukan.book-mode .book-paged-results,
+  #page-info.book-mode .book-paged-results,
+  #page-shell.book-mode .book-paged-results {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0 4px 36px;
+  }
+
+  #page-zukan.book-mode .book-paged-results {
+    padding-right: 0;
+    padding-left: 0;
+  }
+
+  #page-zukan.book-mode .book-paged-result-list,
+  #page-info.book-mode .book-paged-result-list,
+  #page-shell.book-mode .book-paged-result-list {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  #page-zukan.book-mode #result.book-paged-result-list > .creature-group {
+    padding: 0;
+  }
+
+  .book-mode .book-paged-result-list .creature-group,
+  .book-mode .book-paged-result-list .page2-subgroup {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+  }
+
+  .book-mode .book-paged-result-list :is(.creature-group > h2, .creature-group > h3, .page2-subgroup-title) {
+    display: none !important;
+  }
+
+  .book-mode .book-paged-result-list .creature-group-content {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .book-mode .book-paged-result-list .card {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .book-mode .book-paged-result-list .card-inner {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .book-mode .book-paged-result-list .card-front,
+  .book-mode .book-paged-result-list .card-back {
+    position: relative;
+    display: flex;
+    width: auto;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    grid-area: auto;
+    flex-direction: column;
+    gap: clamp(8px, 1.2vw, 18px);
+    overflow: auto;
+    padding: clamp(10px, 1.7vw, 26px);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    scrollbar-width: none;
+  }
+
+  .book-mode .book-paged-result-list .card-front::-webkit-scrollbar,
+  .book-mode .book-paged-result-list .card-back::-webkit-scrollbar {
+    display: none;
+  }
+
+  .book-mode .book-paged-result-list .card-front {
+    align-items: center;
+    border-right: 1px solid rgba(107, 76, 48, 0.18);
+  }
+
+  .book-mode .book-paged-result-list .card-creature-front .card-header {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .book-mode .book-paged-result-list .card-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: clamp(15px, calc(1.2vw + 8px), 26px) !important;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    white-space: normal;
+  }
+
+  .book-mode .book-paged-result-list .card-creature-main {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .book-mode .book-paged-result-list .card-image-frame {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .book-mode .book-paged-result-list .card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  .book-mode .book-paged-result-list .card-location-column {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .book-mode .book-paged-result-list .card-back {
+    align-items: stretch;
+    border-left: 1px solid rgba(107, 76, 48, 0.12);
+  }
+
+  .book-mode .book-paged-result-list .rarity-list {
+    display: grid;
+    gap: clamp(5px, 0.8vh, 10px);
+  }
+
+  .book-mode .book-paged-result-list .card-row-label,
+  .book-mode .book-paged-result-list .card-location-value,
+  .book-mode .book-paged-result-list .card-category,
+  .book-mode .book-paged-result-list .meta,
+  .book-mode .book-paged-result-list .note,
+  .book-mode .book-paged-result-list .food-chip-text,
+  .book-mode .book-paged-result-list .card-control-row {
+    font-size: clamp(12px, calc(1vw + 6px), 18px) !important;
+  }
+
+  .book-mode .book-paged-result-list .card-control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .book-mode .book-paged-result-list .card-flip::after {
+    display: none;
+  }
+
+  .book-mode [hidden] {
+    display: none !important;
+  }
+
+  #page-cat.book-mode {
+    inset: 2.6% 1.5%;
+    padding: 0;
+  }
+
+  #page-cat.book-mode > :is(h2, .cat-help, .animal-type-selector, #animalStickyNameBar) {
+    display: none !important;
+  }
+
+  #page-cat.book-mode #animalSection-cat,
+  #page-cat.book-mode #animalSection-dog,
+  #page-cat.book-mode #animalSection-wild {
+    position: absolute;
+    inset: 0 0 38px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  #page-cat.book-mode .cat-controls {
+    display: none !important;
+  }
+
+  #page-cat.book-mode .cat-fish-grid,
+  #page-cat.book-mode #resultPageWild {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  #page-cat.book-mode .cat-fish-card,
+  #page-cat.book-mode .wild-animal-card {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    overflow: hidden;
+    padding: clamp(10px, 1.7vw, 26px);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #page-cat.book-mode .cat-fish-img,
+  #page-cat.book-mode .wild-animal-img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-column: 1;
+    grid-row: 2;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  #page-cat.book-mode .cat-fish-name,
+  #page-cat.book-mode .wild-animal-name {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    grid-column: 1;
+    grid-row: 1;
+    font-size: clamp(15px, calc(1.2vw + 8px), 26px);
+    text-align: center;
+  }
+
+  #page-cat.book-mode .cat-fish-toggle-row,
+  #page-cat.book-mode .wild-animal-favorites,
+  #page-cat.book-mode .wild-animal-weather-row {
+    grid-column: 2;
+    min-width: 0;
+    overflow: auto;
+    padding: 10px;
+    border-left: 1px solid rgba(107, 76, 48, 0.18);
+    font-size: clamp(12px, calc(1vw + 6px), 18px);
+    scrollbar-width: none;
+  }
+
+  #page-cat.book-mode .cat-fish-toggle-row {
+    grid-row: 1 / -1;
+    align-content: center;
+  }
+
+  #page-cat.book-mode .wild-animal-section,
+  #page-cat.book-mode .wild-animal-grid {
+    display: contents;
+  }
+
+  #page-cat.book-mode .wild-animal-section-heading {
+    display: none;
+  }
+
+  #page-cat.book-mode .wild-animal-favorites {
+    grid-row: 1;
+  }
+
+  #page-cat.book-mode .wild-animal-weather-row {
+    grid-row: 2;
+  }
+
+  #page-test.book-mode .test-result,
+  #page-test.book-mode #recommendPage2 {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 0 4px 36px;
+  }
+
+  #page-test.book-mode .test-section,
+  #page-test.book-mode .test-chips {
+    display: contents;
+  }
+
+  #page-test.book-mode .test-section-title {
+    display: none;
+  }
+
+  #page-test.book-mode .test-chip {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  #page-test.book-mode .test-chip-img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    grid-column: 1;
+    grid-row: 1;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  #page-test.book-mode .test-chip-body {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    overflow: auto;
+    padding: clamp(10px, 1.7vw, 26px);
+    border-left: 1px solid rgba(107, 76, 48, 0.18);
+    font-size: clamp(12px, calc(1vw + 6px), 18px);
+    scrollbar-width: none;
+  }
+
+  .settings-book-identity {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+  }
+
+  .settings-book-icon {
+    font-size: clamp(64px, 12vw, 150px);
+    line-height: 1;
+  }
+
+  .settings-book-identity h2 {
+    margin: 0;
+    font-size: clamp(16px, calc(1vw + 8px), 24px);
+  }
+
+  #page-settings.book-mode .library-book-column-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: auto;
+    padding: clamp(12px, 2vw, 30px);
+    font-size: clamp(14px, calc(1vw + 8px), 20px);
+  }
+
+  .library-book-surface,
+  .library-book-surface *,
+  .book-shelf,
+  .book-shelf * {
+    scrollbar-width: none;
+  }
+
+  .library-book-surface *::-webkit-scrollbar,
+  .book-shelf *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+}
+
+.book-mode .book-spread-navigation,
+.book-mode .book-page-indicator {
+  display: none !important;
+}
+
+.book-mode .book-paged-results {
+  padding-bottom: 0 !important;
+}
+
+.book-mode .book-paged-result-list .card-front.card-creature-front {
+  align-items: stretch;
+  gap: clamp(8px, 1.2vh, 14px);
+  background: transparent !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #59452e;
+}
+
+.book-mode .book-paged-result-list .page2-book-details {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: clamp(4px, 0.75vw, 10px);
+}
+
+.page2-book-detail-meta {
+  display: none;
+}
+
+.book-mode .book-paged-result-list .page2-book-details > .card-category,
+.book-mode .book-paged-result-list .page2-book-details > .page2-portrait-level-meta,
+.book-mode .book-paged-result-list .page2-book-details > .page2-portrait-meta {
+  display: none !important;
+}
+
+.book-mode .book-paged-result-list .page2-book-detail-meta {
+  display: block;
+}
+
+.book-mode .book-paged-result-list .page2-book-details .food-items-wrap {
+  display: block;
+  width: 100%;
+  margin-top: 0;
+}
+
+.book-mode .book-paged-result-list .page2-book-details .food-items-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: clamp(8px, calc(0.7vw + 6px), 10px) !important;
+}
+
+.book-mode .book-paged-result-list .page2-book-details .food-items {
+  display: flex;
+  width: 100%;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+
+.book-mode .book-paged-result-list .page2-book-details .food-chip {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 0;
+  container-type: inline-size;
+}
+
+.book-mode .book-paged-result-list .page2-book-details .food-chip-text {
+  box-sizing: border-box;
+  max-width: calc(100% - 4px);
+  padding: 1px 2px;
+  font-size: clamp(
+    8px,
+    calc(86cqi / var(--food-chip-text-length)),
+    10px
+  ) !important;
+}
+
+.book-mode .book-paged-result-list .card-back {
+  background: transparent !important;
+  box-shadow: none;
+  color: #59452e;
+  gap: clamp(4px, 0.75vw, 10px);
+}
+
+.book-mode .book-paged-result-list .card-back .rarity-list {
+  display: none !important;
+}
+
+.book-mode .book-paged-result-list .card-location-group {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  gap: 2px;
+}
+
+.book-mode .book-paged-result-list .card-location-heading {
+  color: #725d42;
+  font-size: clamp(12px, calc(0.8vw + 7px), 17px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow:
+    0.5px 0.5px 0 rgba(255, 249, 231, 0.7),
+    -0.5px -0.5px 0 rgba(82, 61, 38, 0.2);
+}
+
+.card-book-creature-details {
+  display: none;
+}
+
+.book-mode .book-paged-result-list .card-book-creature-details {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: clamp(5px, 0.75vw, 10px);
+}
+
+.book-mode .book-paged-result-list .card-book-creature-details > .card-location-group:last-child {
+  border-bottom: 0;
+}
+
+.book-mode .book-paged-result-list .card-book-moved-environment .card-front .card-time-row,
+.book-mode .book-paged-result-list .card-book-moved-environment .card-front .card-weather-row,
+.book-mode .book-paged-result-list .card-book-moved-environment .card-front .card-environment-notes,
+.book-mode .book-paged-result-list .card-book-moved-environment .card-back > .card-time-row,
+.book-mode .book-paged-result-list .card-book-moved-environment .card-back > .card-weather-row {
+  display: none !important;
+}
+
+.card-environment-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.book-mode .book-paged-result-list .card-standard-creature-note {
+  display: none;
+}
+
+.book-mode .book-paged-result-list .card-time-row,
+.book-mode .book-paged-result-list .card-weather-row {
+  min-height: 0;
+  flex: 0 0 auto;
+  gap: clamp(6px, 0.75vw, 10px);
+  margin-top: 0;
+  padding-top: 0;
+  border: 0;
+}
+
+.book-mode .book-paged-result-list .card-time-row.card-environment-row,
+.book-mode .book-paged-result-list .card-weather-row.card-environment-row {
+  min-width: 0;
+  max-width: 100%;
+  gap: clamp(3px, 0.75vw, 10px);
+}
+
+.book-mode .book-paged-result-list .card-environment-row .card-row-label {
+  display: inline;
+}
+
+.book-mode .book-paged-result-list .card-book-creature-details .card-best-env-note,
+.book-mode .book-paged-result-list .card-book-creature-details .card-star5-note {
+  font-size: var(--card-book-meta-font-size) !important;
+  line-height: 1.2 !important;
+}
+
+.book-mode .book-paged-result-list .card-time-badge,
+.book-mode .book-paged-result-list .card-weather-chip {
+  width: clamp(36px, 4.8vw, 54px);
+  height: clamp(36px, 4.8vw, 54px);
+}
+
+.book-mode .book-paged-result-list .card-time-row.card-environment-row .card-time-badge,
+.book-mode .book-paged-result-list .card-weather-row.card-environment-row .card-weather-chip {
+  width: clamp(26px, 4.8vw, 54px);
+  height: clamp(26px, 4.8vw, 54px);
+}
+
+.book-mode .book-paged-result-list .card-time-badge {
+  background: #fffbf4;
+  font-size: clamp(1rem, 2.2vw, 1.65rem);
+}
+
+.book-mode .book-paged-result-list .card-time-icon {
+  font-size: clamp(1.25rem, 2.5vw, 2rem) !important;
+}
+
+.book-mode .book-paged-result-list .card-time-row.card-environment-row .card-time-start,
+.book-mode .book-paged-result-list .card-time-row.card-environment-row .card-time-end {
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  font-size: clamp(8px, 0.9vw, 12px) !important;
+}
+
+.book-mode .book-paged-result-list .card-back .badge {
+  background: transparent;
+}
+
+.book-mode .book-paged-result-list .card-front.card-creature-front > :not(.card-header):not(.card-creature-main):not(.card-book-meta) {
+  display: none !important;
+}
+
+.book-mode .book-paged-result-list .card-creature-front .card-header {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: visible;
+}
+
+.card-book-season,
+.card-book-meta {
+  display: none;
+}
+
+.book-mode .book-paged-result-list .card-book-season {
+  display: block;
+  max-width: 100%;
+  color: #806b50;
+  font-size: clamp(7px, calc(0.4vw + 5px), 10px) !important;
+  line-height: 1.15;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.book-mode .book-paged-result-list .card-creature-front .card-name {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--active-book-name-color, #59452e);
+  font-family: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
+  font-size: min(1.4rem, calc(98cqw / var(--card-name-length))) !important;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  overflow-wrap: normal;
+  text-align: center;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.book-mode :is(.card-name, .cat-fish-name, .wild-animal-name, .test-chip-name, .settings-book-identity h2) {
+  color: var(--active-book-name-color, #59452e) !important;
+  text-shadow:
+    -0.5px -0.5px 0 rgba(58, 43, 28, 0.22),
+    0.5px 0.5px 0 rgba(255, 249, 232, 0.65);
+}
+
+.book-mode .book-paged-result-list :not(.card-name):not(.food-chip-text):not(img):not(svg):not(input),
+#page-cat.book-mode .cat-fish-card :not(.cat-fish-name):not(.food-chip-text):not(img):not(svg):not(input),
+#page-cat.book-mode .wild-animal-card :not(.wild-animal-name):not(.food-chip-text):not(img):not(svg):not(input),
+#page-test.book-mode .test-chip :not(.test-chip-name):not(.food-chip-text):not(img):not(svg):not(input),
+#page-test.book-mode #recommendPage2 :not(.recommend-name):not(.food-chip-text):not(img):not(svg):not(input) {
+  color: #80684d !important;
+}
+
+#page-zukan.book-mode #result :is(.card-best-env-note, .place1-best-env, .place2-best-env, .card-time-badge--best-env),
+#page-zukan.book-mode .book-page-turn-overlay :is(.place1-best-env, .place2-best-env),
+#page-zukan.book-mode #result .card-time-badge--best-env :not(img):not(svg):not(input) {
+  color: rgb(30, 130, 55) !important;
+}
+
+#page-zukan.book-mode #result .card-time-row.card-environment-row .card-time-start,
+#page-zukan.book-mode #result .card-time-row.card-environment-row .card-time-end,
+#page-zukan.book-mode .book-page-turn-overlay .card-time-row.card-environment-row .card-time-start,
+#page-zukan.book-mode .book-page-turn-overlay .card-time-row.card-environment-row .card-time-end {
+  color: #80684d !important;
+  font-size: clamp(10px, 1.2vw, 14px) !important;
+  font-weight: 400;
+}
+
+.book-mode .book-paged-result-list .card-creature-front .card-header {
+  width: calc(100% + 20px);
+  margin-inline: -10px;
+}
+
+.book-mode .book-paged-result-list .card-creature-front .card-creature-main {
+  margin-bottom: clamp(34px, 7vh, 48px);
+}
+
+.book-mode .book-paged-result-list .card {
+  --card-book-meta-font-size: clamp(10.5px, calc(0.6vw + 7.5px), 15px);
+}
+
+.book-mode .book-paged-result-list .card-book-meta {
+  position: absolute;
+  right: 0;
+  bottom: clamp(6px, 1vh, 12px);
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 2ch;
+  overflow: hidden;
+  color: #725d42;
+  font-size: var(--card-book-meta-font-size);
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.book-mode .book-paged-result-list .card-book-meta > span {
+  font-size: inherit !important;
+}
+
+@media (max-width: 1200px) {
+  .book-mode .book-paged-result-list .card {
+    --card-book-meta-font-size: clamp(9px, calc(0.5vw + 6.5px), 12px);
+  }
+
+  .book-mode .book-paged-result-list .card-book-meta {
+    gap: 1.5ch;
+    font-size: var(--card-book-meta-font-size);
+  }
+}
+
+@media (max-width: 800px) {
+  .book-mode .book-paged-result-list .card {
+    --card-book-meta-font-size: clamp(8.5px, calc(0.6vw + 5.5px), 10.5px);
+  }
+
+  .book-mode .book-paged-result-list .card-book-meta {
+    gap: 0.75ch;
+    font-size: var(--card-book-meta-font-size);
+  }
+}
+
+@media (max-width: 640px) {
+  .book-mode .book-paged-result-list .card {
+    --card-book-meta-font-size: clamp(9px, calc(0.4vw + 7px), 10px);
+  }
+
+  .book-mode .book-paged-result-list .card-book-meta {
+    flex-wrap: wrap;
+    gap: 2px 1ch;
+    font-size: var(--card-book-meta-font-size);
+    white-space: normal;
+  }
+
+  .book-mode .book-paged-result-list .card-book-meta-tc {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+.book-mode .book-paged-result-list .card-creature-main > :not(.card-image-frame),
+.book-mode .book-paged-result-list .card-image-frame > :not(.card-img) {
+  display: none !important;
+}
+
+.book-mode .book-paged-result-list .card-creature-front .card-image-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+.book-mode .book-paged-result-list .card-creature-front .card-img {
+  background: transparent !important;
+  border-radius: 0;
+}
+
+.book-page-turn-overlay.book-paged-result-list {
+  position: absolute !important;
+  z-index: 20;
+  display: block !important;
+  flex: none !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  margin: 0;
+  padding: 0;
+  perspective: 30000px;
+  pointer-events: none;
+}
+
+.book-page-turn-blocker {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: auto;
+}
+
+.book-page-turn-static,
+.book-page-turn-leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.book-page-turn-static {
+  z-index: 2;
+  overflow: hidden;
+}
+
+.book-page-turn-static.is-left {
+  left: 0;
+  right: 50%;
+}
+
+.book-page-turn-static.is-right {
+  left: 50%;
+  right: 0;
+}
+
+.book-page-turn-leaf {
+  z-index: 4;
+  width: 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.book-page-turn-leaf.turn-forward {
+  left: 50%;
+  transform-origin: 0 50%;
+}
+
+.book-page-turn-leaf.turn-back {
+  left: 0;
+  transform-origin: 100% 50%;
+}
+
+.book-page-turn-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.book-page-turn-back {
+  transform: rotateY(180deg);
+}
+
+.book-page-turn-static > .card,
+.book-page-turn-face > .card {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.book-page-turn-static > .card > .card-front,
+.book-page-turn-static > .card > .card-back,
+.book-page-turn-face > .card > .card-front,
+.book-page-turn-face > .card > .card-back {
+  position: absolute !important;
+  inset: 0 !important;
+  display: flex !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }

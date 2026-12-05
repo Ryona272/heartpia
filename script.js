@@ -13,6 +13,9 @@ const resultShell = document.getElementById("resultShell");
 const acquiredToggleShell = document.getElementById("acquiredToggleShell");
 const star5ToggleShell = document.getElementById("star5ToggleShell");
 const masterToggleShell = document.getElementById("masterToggleShell");
+const starMasterModeToggleShell = document.getElementById(
+  "starMasterModeToggleShell",
+);
 const totalCountShellEl = document.getElementById("totalCountShell");
 const displayCountShellEl = document.getElementById("displayCountShell");
 const acquiredCountShellEl = document.getElementById("acquiredCountShell");
@@ -26,11 +29,16 @@ const place2Filter = document.getElementById("place2Filter");
 const timeFilter = document.getElementById("timeFilter");
 const weatherFilter = document.getElementById("weatherFilter");
 const searchInput = document.getElementById("searchInput");
-const sortBioSelect = document.getElementById("sortBio");
+const searchSuggestions = document.getElementById("searchSuggestions");
 const result = document.getElementById("result");
+const zukanPage = document.getElementById("page-zukan");
+const zukanSearchPage = document.getElementById("zukanSearchPage");
+const zukanCardsPage = document.getElementById("zukanCardsPage");
+const zukanBookStage = document.getElementById("zukanBookStage");
 const acquiredToggle = document.getElementById("acquiredToggle");
 const star5Toggle = document.getElementById("star5Toggle");
 const masterToggle = document.getElementById("masterToggle");
+const starMasterModeToggle = document.getElementById("starMasterModeToggle");
 const totalCountEl = document.getElementById("totalCount");
 const displayCountEl = document.getElementById("displayCount");
 const acquiredCountEl = document.getElementById("acquiredCount");
@@ -45,12 +53,21 @@ const userLevelCookingPage2Input = document.getElementById(
 const seasonFilterPage2 = document.getElementById("seasonFilterPage2");
 const sortPage2Select = document.getElementById("sortPage2");
 const searchInputPage2 = document.getElementById("searchInputPage2");
+const ingredientSearchInputPage2 = document.getElementById(
+  "ingredientSearchInputPage2",
+);
+const cookingIngredientSearchWrap = document.getElementById(
+  "cookingIngredientSearchWrap",
+);
 const hobbyFilterPage2 = document.getElementById("hobbyFilterPage2");
 const hobbyModeFilterPage2 = document.getElementById("hobbyModeFilterPage2");
 const resultPage2 = document.getElementById("resultPage2");
 const acquiredTogglePage2 = document.getElementById("acquiredTogglePage2");
 const star5TogglePage2 = document.getElementById("star5TogglePage2");
 const masterTogglePage2 = document.getElementById("masterTogglePage2");
+const starMasterModeTogglePage2 = document.getElementById(
+  "starMasterModeTogglePage2",
+);
 const totalCountPage2El = document.getElementById("totalCountPage2");
 const displayCountPage2El = document.getElementById("displayCountPage2");
 const acquiredCountPage2El = document.getElementById("acquiredCountPage2");
@@ -96,12 +113,53 @@ const eventnameFilterPage2 = document.getElementById("eventnameFilterPage2");
 let showAcquired = true;
 let showFiveStar = true;
 let showMaster = true;
+let starMasterFilterMode = "or";
+const zukanLandscapeQuery = window.matchMedia("(orientation: landscape)");
 let showAcquiredPage2 = true;
 let showFiveStarPage2 = true;
 let showMasterPage2 = true;
+let starMasterFilterModePage2 = "or";
 let showAcquiredShell = true;
 let showFiveStarShell = true;
 let showMasterShell = true;
+let starMasterFilterModeShell = "or";
+
+function getActiveBookHobby() {
+  if (!zukanLandscapeQuery.matches) return "";
+  const hobbyByBook = {
+    fish: "釣り",
+    insect: "虫捕り",
+    bird: "野鳥観察",
+    gardening: "園芸",
+    cooking: "料理",
+  };
+  return hobbyByBook[document.documentElement.dataset.activeBookId] || "";
+}
+
+function matchesStarMasterFilter(
+  mode,
+  showFiveStar,
+  showMaster,
+  fiveStar,
+  master,
+) {
+  const matchesStar5Filter = !showFiveStar && fiveStar;
+  const matchesMasterFilter = !showMaster && master;
+  return mode === "and"
+    ? (!showFiveStar || !showMaster) &&
+        (showFiveStar || fiveStar) &&
+        (showMaster || master)
+    : matchesStar5Filter || matchesMasterFilter;
+}
+
+function normalizeKanaForSearch(value) {
+  return value
+    .normalize("NFKC")
+    .replace(/[\u30A1-\u30F6]/g, (character) =>
+      String.fromCharCode(character.charCodeAt(0) - 0x60),
+    )
+    .toLowerCase();
+}
 
 const PLACE1_BACKGROUND_IMAGE_NAMES = new Set([
   "森林",
@@ -148,7 +206,7 @@ const FESTIVAL_SEASON_VALUES = new Set([
 // その他イベント判定用定数（イベント系シーズン値のセット）
 const OTHER_EVENT_SEASON_VALUES = new Set(["otherevent"]);
 // 現在開催中のシーズン・フェス（ここを編集して開催状況を管理）
-const ACTIVE_SEASONS = new Set(["yuyaNoShukai"]);
+const ACTIVE_SEASONS = new Set();
 // 現在開催中のその他イベント名（ここを編集して開催状況を管理）
 const ACTIVE_EVENT_NAMES = new Set(["大空を翔ける天馬"]);
 
@@ -205,6 +263,13 @@ function isOtherEvent(seasonValue) {
   return OTHER_EVENT_SEASON_VALUES.has(getPrimarySeasonValue(seasonValue));
 }
 
+function formatBookSeasonLabel(seasonValue, label) {
+  const season = getPrimarySeasonValue(seasonValue);
+  return season === "normal" || isOtherEvent(season)
+    ? label
+    : `～${label}～`;
+}
+
 /** 単体狙いの競合数に含める、現在出現可能な生物かを判定する */
 function isCurrentlyAvailableForBestEnv(creature) {
   const seasons = Array.isArray(creature.season)
@@ -218,6 +283,57 @@ function isCurrentlyAvailableForBestEnv(creature) {
       season !== "otherevent" || ACTIVE_EVENT_NAMES.has(creature.eventname)
     );
   });
+}
+
+function isWeatherAvailableAtTime(time, weather) {
+  return !(time === "00-06" && weather === "虹");
+}
+
+function getCreatureWeathersAtTime(creature, time) {
+  return (creature.weathers || []).filter((weather) =>
+    isWeatherAvailableAtTime(time, weather),
+  );
+}
+
+function getCreatureWeatherOptions(creature) {
+  return [
+    ...new Set(
+      (creature.times || []).flatMap((time) =>
+        getCreatureWeathersAtTime(creature, time),
+      ),
+    ),
+  ];
+}
+
+function canWeatherSetOccurAtTime(time, weathers) {
+  return weathers.every((weather) => isWeatherAvailableAtTime(time, weather));
+}
+
+function getBestEnvCompetitionGroupKey(creature) {
+  if (
+    !["釣り", "虫捕り", "海洋清掃"].includes(creature.hobby)
+  ) {
+    return null;
+  }
+  if (creature.hobby !== "釣り") return creature.hobby;
+
+  const shadow = creature.fishShadow;
+  if (!["大", "中", "小", "金"].includes(shadow)) return null;
+  return `釣り:${shadow === "金" ? "金" : "通常"}`;
+}
+
+function getBestEnvPlaceEntries(creature) {
+  const places2 = creature.places2 || [];
+  if (places2.length > 0) {
+    return places2.map((place) => ({
+      key: `場所2:${place}`,
+      place,
+    }));
+  }
+  return (creature.places1 || []).map((place) => ({
+    key: `場所1:${place}`,
+    place,
+  }));
 }
 
 /**
@@ -250,7 +366,9 @@ function getPlace1BackgroundName(places1 = []) {
   if (!Array.isArray(places1) || places1.length === 0) return "";
 
   // フィルターで選択中の場所1が含まれ、かつ背景画像がある場所ならそれを使う
-  const selectedPlace1 = place1Filter.value;
+  const selectedPlace1 = zukanLandscapeQuery.matches
+    ? ""
+    : place1Filter.value;
   if (
     selectedPlace1 &&
     places1.includes(selectedPlace1) &&
@@ -418,6 +536,49 @@ const HOBBY_CARD_COLORS = {
   },
 };
 
+const MAX_CREATURE_LEVEL_BY_HOBBY = new Map();
+creatures.forEach((creature) => {
+  if (!Number.isFinite(creature.level)) return;
+  const maxLevel = MAX_CREATURE_LEVEL_BY_HOBBY.get(creature.hobby) || 0;
+  MAX_CREATURE_LEVEL_BY_HOBBY.set(
+    creature.hobby,
+    Math.max(maxLevel, creature.level),
+  );
+});
+
+function blendHexColor(start, end, amount) {
+  const channels = [1, 3, 5].map((offset) => {
+    const startChannel = parseInt(start.slice(offset, offset + 2), 16);
+    const endChannel = parseInt(end.slice(offset, offset + 2), 16);
+    return Math.round(
+      startChannel + (endChannel - startChannel) * amount,
+    )
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${channels.join("")}`;
+}
+
+function getCreatureCardLevelStyle(hobby, level) {
+  const colors = HOBBY_CARD_COLORS[hobby];
+  if (!colors) return "";
+
+  const maxLevel = MAX_CREATURE_LEVEL_BY_HOBBY.get(hobby) || 1;
+  const currentLevel = Number.isFinite(level)
+    ? Math.min(Math.max(level, 1), maxLevel)
+    : 1;
+  const progress =
+    maxLevel > 1 ? (currentLevel - 1) / (maxLevel - 1) : 1;
+  const fromStart = blendHexColor(colors.fromL, "#ffffff", 0.18);
+  const toStart = blendHexColor(colors.toL, "#ffffff", 0.18);
+  const fromEnd = blendHexColor(colors.from, "#000000", 0.65);
+  const toEnd = blendHexColor(colors.to, "#000000", 0.65);
+  const from = blendHexColor(fromStart, fromEnd, progress);
+  const to = blendHexColor(toStart, toEnd, progress);
+  const text = progress >= 0.6 ? "#ffffff" : colors.text;
+  return `--hc-from:${from};--hc-to:${to};--hc-text:${text}`;
+}
+
 function getHobbyCardStyle(hobby, unlocked) {
   const c = HOBBY_CARD_COLORS[hobby];
   if (!c) return "";
@@ -460,10 +621,14 @@ function applyDefaultSeasons() {
 /** ページ1（生物図鑑）の全フィルター条件をリセット */
 function resetFiltersPage1() {
   if (searchInput) searchInput.value = "";
-  if (hobbyFilter) hobbyFilter.value = "";
+  if (hobbyFilter)
+    hobbyFilter.value = zukanLandscapeQuery.matches
+      ? getActiveBookHobby()
+      : "";
+  if (!zukanLandscapeQuery.matches) activeFilterBookKey = "creatures";
   if (fishSubFilter) {
     fishSubFilter.value = "";
-    fishSubFilter.style.visibility = "hidden";
+    fishSubFilter.style.display = "none";
   }
   if (seasonFilter) {
     seasonFilter.value = "";
@@ -484,15 +649,21 @@ function resetFiltersPage1() {
 /** ペーコ2（園芸・料理）の全フィルター条件をリセット */
 function resetFiltersPage2() {
   if (searchInputPage2) searchInputPage2.value = "";
+  if (ingredientSearchInputPage2) ingredientSearchInputPage2.value = "";
   if (seasonFilterPage2) seasonFilterPage2.value = "";
   if (eventnameFilterPage2) {
     eventnameFilterPage2.value = "";
     eventnameFilterPage2.style.visibility = "hidden";
   }
   const hf = document.getElementById("hobbyFilterPage2");
-  if (hf) hf.value = "";
+  if (hf)
+    hf.value = zukanLandscapeQuery.matches
+      ? getActiveBookHobby()
+      : "";
+  if (!zukanLandscapeQuery.matches) activeFilterBookKey = "production";
   const hmf = document.getElementById("hobbyModeFilterPage2");
   if (hmf) hmf.value = "";
+  syncPage2SearchInputs();
   saveFilterState();
   filterAndRenderPage2();
 }
@@ -511,10 +682,12 @@ function filterShell() {
   const time = timeFilterShell?.value || "";
   const weather = weatherFilterShell?.value || "";
   const keyword = (searchInputShell?.value || "").trim().toLowerCase();
-  const sortVal = sortShellSelect?.value || "default";
+  const sortVal = zukanLandscapeQuery.matches
+    ? "default"
+    : sortShellSelect?.value || "default";
 
   let filtered = oceanCleaningCreatures.filter((c) => {
-    if (c.level > level) return false;
+    if (!zukanLandscapeQuery.matches && c.level > level) return false;
     if (time && !c.times?.includes(time)) return false;
     if (weather) {
       const w = c.weathers || [];
@@ -541,8 +714,16 @@ function filterShell() {
       }
     }
     if (!showAcquiredShell && c.acquired) return false;
-    if (!showFiveStarShell && (c.fiveStar || c.noStar)) return false;
-    if (!showMasterShell && (c.master || c.noStar)) return false;
+    if (
+      matchesStarMasterFilter(
+        starMasterFilterModeShell,
+        showFiveStarShell,
+        showMasterShell,
+        c.fiveStar || c.noStar,
+        c.master || c.noStar,
+      )
+    )
+      return false;
     if (keyword && !c.name.toLowerCase().includes(keyword)) return false;
     return true;
   });
@@ -560,15 +741,21 @@ function filterShell() {
 
   renderList(
     filtered,
-    { 海洋清掃: level },
+    {
+      海洋清掃: zukanLandscapeQuery.matches
+        ? Number.MAX_SAFE_INTEGER
+        : level,
+    },
     { outputEl: resultShell, updateCounters: updateCountersShell },
   );
+  updateActiveChipsShell();
 }
 
 /** ページ3（にゃんこ）の名前検索をリセット */
 function resetFiltersCat() {
   if (catSearchInput) catSearchInput.value = "";
   renderPage3FishList();
+  saveFilterState("animals");
 }
 
 // =======================
@@ -597,19 +784,7 @@ function updateActiveChips1() {
       },
     });
   }
-  if (hobbyFilter?.value) {
-    chips.push({
-      label: `趣味：${hobbyFilter.value}`,
-      clear: () => {
-        hobbyFilter.value = "";
-        if (fishSubFilter) {
-          fishSubFilter.value = "";
-          fishSubFilter.style.visibility = "hidden";
-        }
-      },
-    });
-  }
-  if (place1Filter?.value)
+  if (!zukanLandscapeQuery.matches && place1Filter?.value)
     chips.push({
       label: `場所1：${place1Filter.value}`,
       clear: () => {
@@ -618,7 +793,7 @@ function updateActiveChips1() {
         if (place2Filter) place2Filter.value = "";
       },
     });
-  if (place2Filter?.value)
+  if (!zukanLandscapeQuery.matches && place2Filter?.value)
     chips.push({
       label: `場所2：${place2Filter.value}`,
       clear: () => {
@@ -639,6 +814,17 @@ function updateActiveChips1() {
         weatherFilter.value = "";
       },
     });
+  if (!zukanLandscapeQuery.matches && hobbyFilter?.value)
+    chips.push({
+      label: `趣味：${hobbyFilter.value}`,
+      clear: () => {
+        hobbyFilter.value = "";
+        if (fishSubFilter) {
+          fishSubFilter.value = "";
+          fishSubFilter.style.display = "none";
+        }
+      },
+    });
 
   chips.forEach(({ label, clear }) => {
     const chip = document.createElement("button");
@@ -652,7 +838,6 @@ function updateActiveChips1() {
     });
     container.appendChild(chip);
   });
-
   if (typeof updateFilterBadge === "function")
     updateFilterBadge("filterToggleBtn1", chips.length);
 }
@@ -678,23 +863,20 @@ function updateActiveChips2() {
       },
     });
   }
-  const hf = document.getElementById("hobbyFilterPage2");
-  if (hf?.value)
+  if (!zukanLandscapeQuery.matches && hobbyFilterPage2?.value)
     chips.push({
-      label: `趣味：${hf.value}`,
+      label: `趣味：${hobbyFilterPage2.value}`,
       clear: () => {
-        hf.value = "";
+        hobbyFilterPage2.value = "";
       },
     });
-  const hmf = document.getElementById("hobbyModeFilterPage2");
-  if (hmf?.value)
+  if (!zukanLandscapeQuery.matches && hobbyModeFilterPage2?.value)
     chips.push({
-      label: `種別：${hmf.value}`,
+      label: `種別：${hobbyModeFilterPage2.value}`,
       clear: () => {
-        hmf.value = "";
+        hobbyModeFilterPage2.value = "";
       },
     });
-
   chips.forEach(({ label, clear }) => {
     const chip = document.createElement("button");
     chip.className = "active-chip";
@@ -707,9 +889,48 @@ function updateActiveChips2() {
     });
     container.appendChild(chip);
   });
-
   if (typeof updateFilterBadge === "function")
     updateFilterBadge("filterToggleBtn2", chips.length);
+}
+
+/** 海洋清掃のアクティブなフィルター条件をチップとして表示する */
+function updateActiveChipsShell() {
+  const container = document.getElementById("activeChipsShell");
+  if (!container) return;
+  container.innerHTML = "";
+
+  const chips = [];
+  if (timeFilterShell?.value)
+    chips.push({
+      label: `時間：${
+        timeFilterShell.selectedOptions[0]?.textContent || timeFilterShell.value
+      }`,
+      clear: () => {
+        timeFilterShell.value = "";
+      },
+    });
+  if (weatherFilterShell?.value)
+    chips.push({
+      label: "天候",
+      clear: () => {
+        weatherFilterShell.value = "";
+      },
+    });
+
+  chips.forEach(({ label, clear }) => {
+    const chip = document.createElement("button");
+    chip.className = "active-chip";
+    chip.type = "button";
+    chip.innerHTML = `${label} <span class="active-chip-x">×</span>`;
+    chip.addEventListener("click", () => {
+      clear();
+      saveFilterState();
+      filterShell();
+    });
+    container.appendChild(chip);
+  });
+  if (typeof updateFilterBadge === "function")
+    updateFilterBadge("filterToggleBtnShell", chips.length);
 }
 
 // =======================
@@ -732,17 +953,22 @@ function filterCreatures() {
   };
   const season = seasonFilter.value;
   const hobby = hobbyFilter.value;
-  const place1 = place1Filter.value;
-  const place2 = place2Filter.value;
+  const place1 = zukanLandscapeQuery.matches ? "" : place1Filter.value;
+  const place2 = zukanLandscapeQuery.matches ? "" : place2Filter.value;
   const time = timeFilter.value;
   const weather = weatherFilter.value;
-  const keyword = searchInput.value.trim().toLowerCase();
+  const keyword = normalizeKanaForSearch(searchInput.value.trim());
 
   const filtered = creatures.filter((c) => {
     if (c.hobby === "海洋清掃") return false;
-    // 趣味レベルフィルター（趣味ごとに判定）
     const hobbyLevel = hobbyLevelMap[c.hobby];
-    if (hobbyLevel !== undefined && c.level > hobbyLevel) return false;
+    if (
+      !zukanLandscapeQuery.matches &&
+      hobbyLevel !== undefined &&
+      c.level > hobbyLevel
+    ) {
+      return false;
+    }
 
     // シーズン/フェスフィルター（1つのセレクトボックスで一括管理）
     if (season) {
@@ -834,10 +1060,23 @@ function filterCreatures() {
     }
     // グローバル toggles: OFF にすると該当済みを非表示
     if (!showAcquired && c.acquired) return false;
-    if (!showFiveStar && c.fiveStar) return false;
-    if (!showMaster && c.master) return false;
+    if (
+      matchesStarMasterFilter(
+        starMasterFilterMode,
+        showFiveStar,
+        showMaster,
+        c.fiveStar,
+        c.master,
+      )
+    )
+      return false;
 
-    if (keyword && !c.name.toLowerCase().includes(keyword)) return false;
+    if (
+      keyword &&
+      !normalizeKanaForSearch(c.name).includes(keyword)
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -851,22 +1090,697 @@ function filterCreatures() {
     });
   }
 
-  // ソートプルダウンの適用
-  const sortBio = sortBioSelect?.value ?? "default";
-  if (sortBio === "level") {
-    filtered.sort((a, b) => (a.level ?? 0) - (b.level ?? 0));
-  } else if (sortBio === "sell") {
-    filtered.sort((a, b) => {
-      const aPrice = a.rarityData?.[0]?.price ?? 0;
-      const bPrice = b.rarityData?.[0]?.price ?? 0;
-      return bPrice - aPrice;
-    });
-  } else if (sortBio === "name") {
-    filtered.sort((a, b) => a.name.localeCompare(b.name, "ja"));
-  }
-
-  renderList(filtered, hobbyLevelMap);
+  const renderLevelMap = zukanLandscapeQuery.matches
+    ? {
+        釣り: Number.MAX_SAFE_INTEGER,
+        虫捕り: Number.MAX_SAFE_INTEGER,
+        野鳥観察: Number.MAX_SAFE_INTEGER,
+      }
+    : hobbyLevelMap;
+  renderList(filtered, renderLevelMap);
   updateActiveChips1();
+}
+
+function syncZukanBookLayout() {
+  if (!zukanPage) return;
+
+  zukanPage.classList.toggle("book-mode", zukanLandscapeQuery.matches);
+  if (zukanSearchPage) zukanSearchPage.hidden = false;
+  if (zukanCardsPage) zukanCardsPage.hidden = false;
+}
+
+function setupZukanBook() {
+  if (!zukanPage) return;
+
+  const syncLayout = () => syncZukanBookLayout();
+  const syncLocationFilters = () => filterCreatures();
+  if (typeof zukanLandscapeQuery.addEventListener === "function") {
+    zukanLandscapeQuery.addEventListener("change", syncLayout);
+    zukanLandscapeQuery.addEventListener("change", syncLocationFilters);
+  } else {
+    zukanLandscapeQuery.addListener(syncLayout);
+    zukanLandscapeQuery.addListener(syncLocationFilters);
+  }
+  window.addEventListener("resize", syncLayout);
+  syncZukanBookLayout();
+}
+
+function setupBookCatalogPagers() {
+  const landscapeQuery = window.matchMedia("(orientation: landscape)");
+  const definitions = [
+    {
+      resultId: "result",
+      panelId: "zukanCardsPage",
+      indicatorId: "zukanPageIndicator",
+    },
+    {
+      resultId: "resultPage2",
+      panelId: null,
+      indicatorId: "page2PageIndicator",
+    },
+    {
+      resultId: "resultShell",
+      panelId: null,
+      indicatorId: "shellPageIndicator",
+    },
+  ];
+
+  definitions.forEach(({ resultId, panelId, indicatorId }) => {
+    const resultRoot = document.getElementById(resultId);
+    const panel =
+      resultId === "result"
+        ? document.getElementById(panelId)
+        : resultRoot?.closest(".library-book-column-right");
+    const indicator = document.getElementById(indicatorId);
+    if (!resultRoot || !panel || !indicator) return;
+
+    const getCardPageSize = () => 1;
+    let pages = [];
+    let currentPage = 0;
+    let pointerStart = null;
+    let touchStart = null;
+    let suppressNextClick = false;
+    let clickSuppressionTimer = null;
+    let activePageTurn = null;
+    let isPageTurning = false;
+
+    resultRoot.classList.add("book-paged-result-list");
+    panel.classList.add("book-paged-results");
+    panel.tabIndex = 0;
+    panel.setAttribute(
+      "aria-label",
+      "図鑑の見開き。左右の端をタップするか左右にスワイプして項目をめくります。",
+    );
+
+    const navigation = document.createElement("nav");
+    navigation.className = "book-spread-navigation";
+    navigation.setAttribute("aria-label", "図鑑のページ送り");
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.className = "book-spread-previous";
+    previousButton.setAttribute("aria-label", "前の項目");
+    previousButton.textContent = "‹";
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.className = "book-spread-next";
+    nextButton.setAttribute("aria-label", "次の項目");
+    nextButton.textContent = "›";
+    navigation.append(previousButton, indicator, nextButton);
+    panel.appendChild(navigation);
+
+    const spreadMoves = new WeakMap();
+    const cardsIn = (element) => [
+      ...element.querySelectorAll(".card-flip"),
+    ];
+    const hasVisibleCard = (element) =>
+      Boolean(element.querySelector(".card-flip:not([hidden])"));
+
+    const moveCardDetailsToSpread = (card) => {
+      if (spreadMoves.has(card)) return;
+      const front = card.querySelector(".card-front");
+      const back = card.querySelector(".card-back");
+      if (!front || !back) return;
+
+      const detailsSelector =
+        resultId === "resultPage2"
+          ? ".page2-book-details"
+          : ".card-location-column, .card-time-row, .card-weather-row, .cat-card-info, .fish-use-icons, .note";
+      const detailNodes = [...front.querySelectorAll(detailsSelector)];
+      const controlRow = front.querySelector(".card-control-row");
+      if (controlRow) detailNodes.push(controlRow);
+
+      const moves = detailNodes.map((node) => {
+        const placeholder = document.createComment("card spread position");
+        node.before(placeholder);
+        return { node, placeholder };
+      });
+      const details = document.createDocumentFragment();
+      detailNodes
+        .filter((node) => node !== controlRow)
+        .forEach((node) => details.appendChild(node));
+      back.insertBefore(details, back.querySelector(".rarity-list"));
+      if (controlRow) back.appendChild(controlRow);
+      spreadMoves.set(card, {
+        moves,
+        role: card.getAttribute("role"),
+        tabIndex: card.getAttribute("tabindex"),
+        ariaLabel: card.getAttribute("aria-label"),
+      });
+      card.setAttribute("role", "group");
+      card.removeAttribute("tabindex");
+      card.setAttribute(
+        "aria-label",
+        `${card.dataset.name || "図鑑カード"}の図鑑情報`,
+      );
+    };
+
+    const restoreCardDetails = (card) => {
+      const state = spreadMoves.get(card);
+      if (!state) return;
+      state.moves.forEach(({ node, placeholder }) => {
+        placeholder.before(node);
+        placeholder.remove();
+      });
+      if (state.role === null) card.removeAttribute("role");
+      else card.setAttribute("role", state.role);
+      if (state.tabIndex === null) card.removeAttribute("tabindex");
+      else card.setAttribute("tabindex", state.tabIndex);
+      if (state.ariaLabel === null) card.removeAttribute("aria-label");
+      else card.setAttribute("aria-label", state.ariaLabel);
+      spreadMoves.delete(card);
+    };
+
+    const update = () => {
+      const cards = cardsIn(resultRoot);
+      if (landscapeQuery.matches) {
+        cards.forEach(moveCardDetailsToSpread);
+      } else {
+        cards.forEach(restoreCardDetails);
+      }
+      const groups = [
+        ...resultRoot.querySelectorAll(".creature-group"),
+      ].filter((group) => !group.parentElement.closest(".creature-group"));
+
+      if (!landscapeQuery.matches) {
+        cards.forEach((card) => {
+          card.hidden = false;
+          card.classList.remove("flipped");
+        });
+        resultRoot
+          .querySelectorAll(
+            ".creature-group, .creature-group-content, .page2-subgroup, .season-event-sub, .page2-subgroup-title",
+          )
+          .forEach((element) => {
+            element.hidden = false;
+          });
+        indicator.hidden = true;
+        return;
+      }
+
+      pages = [];
+      const assignedCards = new Set();
+      const appendGroupPages = (group, groupCards) => {
+        const pageSize = getCardPageSize();
+        for (let start = 0; start < groupCards.length; start += pageSize) {
+          const pageCards = groupCards.slice(start, start + pageSize);
+          pageCards.forEach((card) => assignedCards.add(card));
+          pages.push({ group, cards: pageCards });
+        }
+      };
+
+      groups.forEach((group) => {
+        const groupCards = cards.filter(
+          (card) => card.closest(".creature-group") === group,
+        );
+        const subgroups = [
+          ...group.querySelectorAll(".page2-subgroup"),
+        ].filter((subgroup) =>
+          groupCards.some(
+            (card) => card.closest(".page2-subgroup") === subgroup,
+          ),
+        );
+
+        if (subgroups.length > 0) {
+          subgroups.forEach((subgroup) => {
+            appendGroupPages(
+              group,
+              groupCards.filter(
+                (card) => card.closest(".page2-subgroup") === subgroup,
+              ),
+            );
+          });
+        } else {
+          appendGroupPages(group, groupCards);
+        }
+      });
+      appendGroupPages(
+        null,
+        cards.filter((card) => !assignedCards.has(card)),
+      );
+
+      currentPage = Math.max(0, Math.min(currentPage, pages.length - 1));
+      const visibleCards = new Set(pages[currentPage]?.cards || []);
+      cards.forEach((card) => {
+        card.hidden = !visibleCards.has(card);
+        card.classList.remove("flipped");
+      });
+
+      resultRoot
+        .querySelectorAll(".creature-group-content, .page2-subgroup")
+        .forEach((element) => {
+          element.hidden = !hasVisibleCard(element);
+        });
+      resultRoot.querySelectorAll(".season-event-sub").forEach((heading) => {
+        const content = heading.nextElementSibling;
+        if (content?.matches(".creature-group-content, .page2-subgroup")) {
+          heading.hidden = content.hidden;
+        }
+      });
+      resultRoot.querySelectorAll(".page2-subgroup-title").forEach((heading) => {
+        const content = heading.nextElementSibling;
+        if (content?.matches(".creature-group-content")) {
+          heading.hidden = content.hidden;
+        }
+      });
+      groups.forEach((group) => {
+        group.hidden = !hasVisibleCard(group);
+      });
+
+      indicator.hidden = pages.length === 0;
+      indicator.textContent = pages.length
+        ? `${currentPage + 1} / ${pages.length}`
+        : "";
+      navigation.hidden = !landscapeQuery.matches || pages.length === 0;
+      previousButton.disabled = currentPage <= 0;
+      nextButton.disabled = currentPage >= pages.length - 1;
+    };
+
+    const clearPageTurn = () => {
+      if (!activePageTurn) return;
+      window.clearTimeout(activePageTurn.fallbackTimer);
+      activePageTurn.animation.onfinish = null;
+      activePageTurn.animation.cancel();
+      activePageTurn.overlay.remove();
+      activePageTurn = null;
+      isPageTurning = false;
+    };
+    const cloneTurnPage = (source, side, layout) => {
+      const sourceCard = source?.closest(".card-flip");
+      const faceBounds = layout.faceBounds[side];
+      if (!source || !sourceCard || !faceBounds) return null;
+      const cardClone = sourceCard.cloneNode(false);
+      cardClone.classList.remove("flipped");
+      cardClone.classList.add(
+        "library-book-sheet",
+        side === "left" ? "is-left-sheet" : "is-right-sheet",
+      );
+      cardClone.removeAttribute("id");
+      cardClone.removeAttribute("hidden");
+      cardClone.setAttribute("aria-hidden", "true");
+      cardClone.inert = true;
+
+      const pageClone = source.cloneNode(true);
+      pageClone.removeAttribute("id");
+      pageClone.querySelectorAll("[id]").forEach((element) => {
+        element.removeAttribute("id");
+      });
+      pageClone.style.setProperty("opacity", "1", "important");
+      pageClone.style.setProperty("pointer-events", "none", "important");
+      const pageLeft =
+        side === "left"
+          ? layout.listBounds.left
+          : layout.listBounds.left + layout.listBounds.width / 2;
+      pageClone.style.setProperty("inset", "auto", "important");
+      pageClone.style.setProperty(
+        "left",
+        `${faceBounds.left - pageLeft}px`,
+        "important",
+      );
+      pageClone.style.setProperty(
+        "top",
+        `${faceBounds.top - layout.listBounds.top}px`,
+        "important",
+      );
+      pageClone.style.setProperty("width", `${faceBounds.width}px`, "important");
+      pageClone.style.setProperty("height", `${faceBounds.height}px`, "important");
+      const sourceGroup = sourceCard.closest(".creature-group");
+      if (sourceGroup) {
+        const groupStyle = window.getComputedStyle(sourceGroup);
+        if (
+          groupStyle.backgroundColor !== "rgba(0, 0, 0, 0)" ||
+          groupStyle.backgroundImage !== "none"
+        ) {
+          const groupBackground = document.createElement("div");
+          groupBackground.className = "book-page-turn-group-background";
+          groupBackground.style.cssText =
+            "position:absolute;inset:0;z-index:0;pointer-events:none;";
+          groupBackground.style.background = groupStyle.background;
+          cardClone.appendChild(groupBackground);
+          pageClone.style.setProperty("z-index", "1", "important");
+        }
+      }
+      cardClone.appendChild(pageClone);
+      return cardClone;
+    };
+    const createPageTurnOverlay = (nextPage, direction) => {
+      const currentCard = pages[currentPage]?.cards[0];
+      const nextCard = pages[nextPage]?.cards[0];
+      const listBounds = resultRoot.getBoundingClientRect();
+      const panelBounds = panel.getBoundingClientRect();
+      const layout = {
+        listBounds,
+        faceBounds: {
+          left: currentCard
+            ?.querySelector(".card-front")
+            ?.getBoundingClientRect(),
+          right: currentCard
+            ?.querySelector(".card-back")
+            ?.getBoundingClientRect(),
+        },
+      };
+      const isForward = direction > 0;
+      const currentStatic = currentCard?.querySelector(
+        isForward ? ".card-front" : ".card-back",
+      );
+      const currentLeaf = currentCard?.querySelector(
+        isForward ? ".card-back" : ".card-front",
+      );
+      const nextLeaf = nextCard?.querySelector(
+        isForward ? ".card-front" : ".card-back",
+      );
+      const staticContent = cloneTurnPage(
+        currentStatic,
+        isForward ? "left" : "right",
+        layout,
+      );
+      const frontContent = cloneTurnPage(
+        currentLeaf,
+        isForward ? "right" : "left",
+        layout,
+      );
+      const backContent = cloneTurnPage(
+        nextLeaf,
+        isForward ? "left" : "right",
+        layout,
+      );
+      if (!staticContent || !frontContent || !backContent) return null;
+
+      if (listBounds.width <= 0 || listBounds.height <= 0) return null;
+
+      const overlay = document.createElement("div");
+      overlay.className = "book-paged-result-list book-page-turn-overlay";
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.style.left = `${listBounds.left - panelBounds.left}px`;
+      overlay.style.top = `${listBounds.top - panelBounds.top}px`;
+      overlay.style.width = `${listBounds.width}px`;
+      overlay.style.height = `${listBounds.height}px`;
+
+      const blocker = document.createElement("div");
+      blocker.className = "book-page-turn-blocker";
+      const staticPage = document.createElement("div");
+      staticPage.className = `book-page-turn-static ${
+        isForward ? "is-left" : "is-right"
+      }`;
+      staticPage.appendChild(staticContent);
+
+      const leaf = document.createElement("div");
+      leaf.className = `book-page-turn-leaf ${
+        isForward ? "turn-forward" : "turn-back"
+      }`;
+      const front = document.createElement("div");
+      front.className = "book-page-turn-face book-page-turn-front";
+      front.appendChild(frontContent);
+      const back = document.createElement("div");
+      back.className = "book-page-turn-face book-page-turn-back";
+      back.appendChild(backContent);
+      leaf.append(front, back);
+      overlay.append(blocker, staticPage, leaf);
+      panel.appendChild(overlay);
+      return { overlay, leaf, isForward };
+    };
+    const turnPage = (direction) => {
+      if (!landscapeQuery.matches || pages.length < 2 || isPageTurning) return;
+      const nextPage = currentPage + direction;
+      if (nextPage < 0 || nextPage >= pages.length) return;
+
+      const turn = createPageTurnOverlay(nextPage, direction);
+      currentPage = nextPage;
+      update();
+      if (!turn || typeof turn.leaf.animate !== "function") {
+        turn?.overlay.remove();
+        return;
+      }
+
+      const duration = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches
+        ? 1
+        : 820;
+      turn.overlay.style.setProperty("--book-turn-ms", `${duration}ms`);
+      const animation = turn.leaf.animate(
+        [
+          { transform: "rotateY(0deg)" },
+          { transform: `rotateY(${turn.isForward ? -180 : 180}deg)` },
+        ],
+        {
+          duration,
+          easing: "cubic-bezier(0.42, 0, 0.58, 1)",
+          fill: "forwards",
+        },
+      );
+      isPageTurning = true;
+      const pageTurn = {
+        overlay: turn.overlay,
+        animation,
+        fallbackTimer: null,
+      };
+      activePageTurn = pageTurn;
+      const completeTurn = () => {
+        if (activePageTurn !== pageTurn) return;
+        clearPageTurn();
+      };
+      animation.onfinish = completeTurn;
+      pageTurn.fallbackTimer = window.setTimeout(
+        completeTurn,
+        duration + 400,
+      );
+    };
+    const turnPageFromSwipe = (start, clientX, clientY) => {
+      const deltaX = clientX - start.x;
+      const deltaY = clientY - start.y;
+      const swipeThreshold = Math.max(
+        24,
+        Math.min(48, panel.clientWidth * 0.08),
+      );
+      if (
+        Math.abs(deltaX) < swipeThreshold ||
+        Math.abs(deltaX) < Math.abs(deltaY)
+      ) {
+        return;
+      }
+      suppressSwipeClick();
+      turnPage(deltaX < 0 ? 1 : -1);
+    };
+    previousButton.addEventListener("click", () => turnPage(-1));
+    nextButton.addEventListener("click", () => turnPage(1));
+
+    const clearClickSuppression = () => {
+      suppressNextClick = false;
+      window.clearTimeout(clickSuppressionTimer);
+      clickSuppressionTimer = null;
+    };
+    const suppressSwipeClick = () => {
+      clearClickSuppression();
+      suppressNextClick = true;
+      clickSuppressionTimer = window.setTimeout(
+        clearClickSuppression,
+        500,
+      );
+    };
+
+    const observer = new MutationObserver(update);
+    observer.observe(resultRoot, { childList: true, subtree: true });
+
+    panel.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary) return;
+      clearClickSuppression();
+      if (
+        !landscapeQuery.matches ||
+        event.target.closest(".book-page-turn-overlay") ||
+        (event.pointerType === "mouse" && event.button !== 0) ||
+        event.target.closest("input, button, select, textarea, a, label")
+      ) {
+        pointerStart = null;
+        return;
+      }
+      pointerStart = {
+        x: event.clientX,
+        y: event.clientY,
+        pointerId: event.pointerId,
+      };
+      panel.setPointerCapture(event.pointerId);
+    });
+    panel.addEventListener("pointerup", (event) => {
+      if (!pointerStart || event.pointerId !== pointerStart.pointerId) return;
+      const start = pointerStart;
+      pointerStart = null;
+      if (event.pointerType === "touch") touchStart = null;
+      turnPageFromSwipe(start, event.clientX, event.clientY);
+    });
+    panel.addEventListener("pointercancel", (event) => {
+      if (pointerStart?.pointerId === event.pointerId) pointerStart = null;
+    });
+    panel.addEventListener(
+      "touchstart",
+      (event) => {
+        if (
+          !landscapeQuery.matches ||
+          event.target.closest(".book-page-turn-overlay") ||
+          event.touches.length !== 1 ||
+          event.target.closest("input, button, select, textarea, a, label")
+        ) {
+          touchStart = null;
+          return;
+        }
+        const touch = event.changedTouches[0] || event.touches[0];
+        touchStart = {
+          x: touch.clientX,
+          y: touch.clientY,
+          identifier: touch.identifier,
+        };
+      },
+      { passive: true },
+    );
+    panel.addEventListener(
+      "touchend",
+      (event) => {
+        if (!touchStart) return;
+        const start = touchStart;
+        let touch = null;
+        for (let index = 0; index < event.changedTouches.length; index += 1) {
+          const item = event.changedTouches.item(index);
+          if (item.identifier === start.identifier) {
+            touch = item;
+            break;
+          }
+        }
+        touchStart = null;
+        if (touch) turnPageFromSwipe(start, touch.clientX, touch.clientY);
+      },
+      { passive: true },
+    );
+    panel.addEventListener("touchcancel", () => {
+      touchStart = null;
+    });
+    resultRoot.addEventListener("contextmenu", (event) => {
+      if (event.target.closest("img")) event.preventDefault();
+    });
+    resultRoot.addEventListener("dragstart", (event) => {
+      if (event.target.closest("img")) event.preventDefault();
+    });
+    panel.addEventListener(
+      "click",
+      (event) => {
+        if (suppressNextClick) {
+          clearClickSuppression();
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        if (
+          !landscapeQuery.matches ||
+          event.target.closest(
+            ".book-page-turn-overlay, .card, .book-page-indicator, input, button, select, a, textarea",
+          )
+        ) {
+          return;
+        }
+        const bounds = panel.getBoundingClientRect();
+        const edgeWidth = Math.max(18, Math.min(34, bounds.width * 0.08));
+        if (event.clientX <= bounds.left + edgeWidth) turnPage(-1);
+        else if (event.clientX >= bounds.right - edgeWidth) turnPage(1);
+      },
+      true,
+    );
+    panel.addEventListener("keydown", (event) => {
+      if (event.target.closest("input, button, select, textarea")) return;
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        turnPage(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        turnPage(-1);
+      }
+    });
+
+    const syncOrientation = () => {
+      clearPageTurn();
+      currentPage = 0;
+      update();
+    };
+    window.addEventListener("resize", syncOrientation);
+    if (typeof landscapeQuery.addEventListener === "function") {
+      landscapeQuery.addEventListener("change", syncOrientation);
+    } else {
+      landscapeQuery.addListener(syncOrientation);
+    }
+
+    update();
+  });
+
+  setupSingleItemBookPagers();
+}
+
+function setupSingleItemBookPagers() {
+  const definitions = [
+    { pageId: "page-cat", rootId: "resultPage3", selector: ".cat-fish-card" },
+    { pageId: "page-cat", rootId: "resultPageDog", selector: ".cat-fish-card" },
+    { pageId: "page-cat", rootId: "resultPageWild", selector: ".wild-animal-card" },
+    { pageId: "page-test", rootId: "testResult", selector: ".test-chip" },
+  ];
+
+  definitions.forEach(({ pageId, rootId, selector }) => {
+    const root = document.getElementById(rootId);
+    const page = document.getElementById(pageId);
+    if (!root || !page) return;
+
+    const navigation = document.createElement("nav");
+    navigation.className = "book-spread-navigation book-spread-navigation--flat";
+    navigation.setAttribute("aria-label", "項目のページ送り");
+    const previousButton = document.createElement("button");
+    previousButton.type = "button";
+    previousButton.className = "book-spread-previous";
+    previousButton.setAttribute("aria-label", "前の項目");
+    previousButton.textContent = "‹";
+    const indicator = document.createElement("span");
+    indicator.className = "book-page-indicator";
+    const nextButton = document.createElement("button");
+    nextButton.type = "button";
+    nextButton.className = "book-spread-next";
+    nextButton.setAttribute("aria-label", "次の項目");
+    nextButton.textContent = "›";
+    navigation.append(previousButton, indicator, nextButton);
+    page.appendChild(navigation);
+
+    let currentIndex = 0;
+    const update = () => {
+      const items = [...root.querySelectorAll(selector)];
+      currentIndex = Math.max(0, Math.min(currentIndex, items.length - 1));
+      const activeItem = items[currentIndex];
+      const landscape = zukanLandscapeQuery.matches;
+      items.forEach((item, index) => {
+        item.hidden = landscape && index !== currentIndex;
+      });
+      const availableRoot = !root.closest("[hidden]");
+      navigation.hidden =
+        !landscape || !availableRoot || items.length === 0;
+      indicator.textContent = items.length
+        ? `${currentIndex + 1} / ${items.length}`
+        : "";
+      previousButton.disabled = currentIndex <= 0;
+      nextButton.disabled = currentIndex >= items.length - 1;
+    };
+    const turnPage = (direction) => {
+      const count = root.querySelectorAll(selector).length;
+      const nextIndex = currentIndex + direction;
+      if (nextIndex < 0 || nextIndex >= count) return;
+      currentIndex = nextIndex;
+      update();
+    };
+    previousButton.addEventListener("click", () => turnPage(-1));
+    nextButton.addEventListener("click", () => turnPage(1));
+    new MutationObserver(update).observe(root, {
+      childList: true,
+      subtree: true,
+    });
+    window.addEventListener("resize", update);
+    zukanLandscapeQuery.addEventListener?.("change", update);
+    document.addEventListener("heartpia:bookchange", update);
+    document
+      .getElementById("animalTypeSelect")
+      ?.addEventListener("change", update);
+    update();
+  });
 }
 
 /**
@@ -876,168 +1790,455 @@ function filterCreatures() {
 function updateToggleButtons() {
   acquiredToggle.classList.toggle("active", showAcquired);
   acquiredToggle.setAttribute("aria-pressed", showAcquired.toString());
-  acquiredToggle.textContent = `獲得 ${showAcquired ? "ON" : "OFF"}`;
+  acquiredToggle.textContent = "獲得";
 
   star5Toggle.classList.toggle("active", showFiveStar);
   star5Toggle.setAttribute("aria-pressed", showFiveStar.toString());
-  star5Toggle.textContent = `★5 ${showFiveStar ? "ON" : "OFF"}`;
+  star5Toggle.textContent = "★5";
 
   masterToggle.classList.toggle("active", showMaster);
   masterToggle.setAttribute("aria-pressed", showMaster.toString());
-  masterToggle.textContent = `マスター ${showMaster ? "ON" : "OFF"}`;
+  masterToggle.textContent = "マスター";
+
+  if (starMasterModeToggle) {
+    starMasterModeToggle.dataset.mode = starMasterFilterMode;
+    starMasterModeToggle.textContent = starMasterFilterMode.toUpperCase();
+    starMasterModeToggle.setAttribute(
+      "aria-label",
+      `★5とマスターの絞り込み条件: ${starMasterFilterMode.toUpperCase()}`,
+    );
+    starMasterModeToggle.setAttribute(
+      "aria-pressed",
+      (starMasterFilterMode === "and").toString(),
+    );
+  }
 }
 
 const STORAGE_KEY = "heartpia-state-v2";
 const LEGACY_STORAGE_KEY = "heartpia-state";
-const FILTER_STORAGE_KEY = "heartpia-filters-v1";
+const FILTER_STORAGE_KEY = "heartpia-filters-v2";
+const LEGACY_FILTER_STORAGE_KEY = "heartpia-filters-v1";
+const PORTRAIT_HOBBY_FILTERS_KEY = "heartpia-portrait-hobby-filters-v1";
 const PAGE3_STORAGE_KEY = "heartpia-page3-cat-state-v1";
+const CREATURE_FILTER_FIELDS = [
+  "searchInput",
+  "hobbyFilter",
+  "fishSubFilter",
+  "bioLevelFish",
+  "bioLevelInsect",
+  "bioLevelBird",
+  "seasonFilter",
+  "eventnameFilter",
+  "timeFilter",
+  "place1Filter",
+  "place2Filter",
+  "weatherFilter",
+];
+const PAGE2_FILTER_FIELDS = [
+  "searchInputPage2",
+  "hobbyFilterPage2",
+  "hobbyModeFilterPage2",
+  "userLevelGardenPage2",
+  "userLevelCookingPage2",
+  "seasonFilterPage2",
+  "eventnameFilterPage2",
+  "sortPage2",
+];
+const COOKING_FILTER_FIELDS = [
+  ...PAGE2_FILTER_FIELDS,
+  "ingredientSearchInputPage2",
+];
+const FILTER_FIELDS_BY_BOOK = {
+  fish: CREATURE_FILTER_FIELDS,
+  insect: CREATURE_FILTER_FIELDS,
+  bird: CREATURE_FILTER_FIELDS,
+  creatures: CREATURE_FILTER_FIELDS,
+  gardening: PAGE2_FILTER_FIELDS,
+  cooking: COOKING_FILTER_FIELDS,
+  production: PAGE2_FILTER_FIELDS,
+  animals: [
+    "animalTypeSelect",
+    "catSearchInput",
+    "catPlace1Filter",
+    "catPlace2Filter",
+    "catTimeFilter",
+    "catWeatherFilter",
+    "dogSearchInput",
+  ],
+  cleaning: [
+    "bioLevelShell",
+    "searchInputShell",
+    "timeFilterShell",
+    "weatherFilterShell",
+    "sortShell",
+  ],
+};
+const FILTER_HOBBY_BY_BOOK = {
+  fish: "釣り",
+  insect: "虫捕り",
+  bird: "野鳥観察",
+  gardening: "園芸",
+  cooking: "料理",
+};
+let activeFilterBookKey = null;
+let restoringFilterState = false;
+let rebuildCatPlace2Options = null;
+let catFilterOptionsReady = false;
 
-/**
- * 現在の全フィルター状態を localStorage（FILTER_STORAGE_KEY）に保存する。
- * ページリロード後に同じ状態を復元するために使う。
- */
-function saveFilterState() {
-  const state = {
-    searchInput: searchInput?.value ?? "",
-    hobbyFilter: hobbyFilter?.value ?? "",
-    bioLevelFish: bioLevelFishInput?.value ?? "1",
-    bioLevelInsect: bioLevelInsectInput?.value ?? "1",
-    bioLevelBird: bioLevelBirdInput?.value ?? "1",
-    sortBio: sortBioSelect?.value ?? "default",
-    seasonFilter: seasonFilter?.value ?? "",
-    eventnameFilter: eventnameFilter?.value ?? "",
-    fishSubFilter: fishSubFilter?.value ?? "",
-    timeFilter: timeFilter?.value ?? "",
-    place1Filter: place1Filter?.value ?? "",
-    place2Filter: place2Filter?.value ?? "",
-    weatherFilter: weatherFilter?.value ?? "",
-    catPlace1Filter: catPlace1Filter?.value ?? "",
-    catPlace2Filter: catPlace2Filter?.value ?? "",
-    catTimeFilter: catTimeFilter?.value ?? "",
-    catWeatherFilter: catWeatherFilter?.value ?? "",
-    viewOneColumn: result?.classList.contains("one-column") ?? false,
-    searchInputPage2: searchInputPage2?.value ?? "",
-    hobbyFilterPage2: hobbyFilterPage2?.value ?? "",
-    hobbyModeFilterPage2: hobbyModeFilterPage2?.value ?? "",
-    userLevelGardenPage2: userLevelGardenPage2Input?.value ?? "1",
-    userLevelCookingPage2: userLevelCookingPage2Input?.value ?? "1",
-    seasonFilterPage2: seasonFilterPage2?.value ?? "",
-    eventnameFilterPage2: eventnameFilterPage2?.value ?? "",
-    sortPage2: sortPage2?.value ?? "",
-    viewOneColumnPage2: resultPage2?.classList.contains("one-column") ?? false,
-    animalTypeSelect:
-      document.getElementById("animalTypeSelect")?.value ?? "cat",
-    searchInputShell: searchInputShell?.value ?? "",
-    bioLevelShell: bioLevelShellInput?.value ?? "1",
-    timeFilterShell: timeFilterShell?.value ?? "",
-    weatherFilterShell: weatherFilterShell?.value ?? "",
-    sortShell: sortShellSelect?.value ?? "default",
-    viewOneColumnShell: resultShell?.classList.contains("one-column") ?? false,
-  };
-  localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(state));
+function getCreatureFilterBookKey(hobby) {
+  if (hobby === "釣り") return "fish";
+  if (hobby === "虫捕り") return "insect";
+  if (hobby === "野鳥観察") return "bird";
+  return "creatures";
 }
 
-/**
- * localStorageからフィルター状態を読み込んで各入力エレメントに復元する。
- * 座標連動も考慮して場所1→場所2の順に再構築する。
- * @returns {boolean} 保存値があれば true、なければ false
- */
-function loadFilterState() {
-  const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+function getPage2FilterBookKey(hobby) {
+  if (hobby === "園芸") return "gardening";
+  if (hobby === "料理" || hobby === "採取・販売") return "cooking";
+  return "production";
+}
+
+function getFilterBookKeyForPage(pageId) {
+  if (zukanLandscapeQuery.matches) {
+    const activeBookId = document.documentElement.dataset.activeBookId;
+    if (FILTER_FIELDS_BY_BOOK[activeBookId]) return activeBookId;
+    const savedBookId = localStorage.getItem("activeBook");
+    return FILTER_FIELDS_BY_BOOK[savedBookId] ? savedBookId : "fish";
+  }
+
+  const activePageId =
+    pageId ||
+    document.querySelector(".page.active")?.id ||
+    localStorage.getItem("activeTab") ||
+    "page-zukan";
+  if (activePageId === "page-zukan")
+    return getCreatureFilterBookKey(hobbyFilter?.value || "");
+  if (activePageId === "page-info")
+    return getPage2FilterBookKey(hobbyFilterPage2?.value || "");
+  if (activePageId === "page-cat") return "animals";
+  if (activePageId === "page-shell") return "cleaning";
+  if (activePageId === "page-test") return "recommendations";
+  return "settings";
+}
+
+function savePortraitHobbyFilterState(onlyIfMissing = false) {
+  if (
+    onlyIfMissing &&
+    localStorage.getItem(PORTRAIT_HOBBY_FILTERS_KEY) !== null
+  ) {
+    return;
+  }
+  const state = {
+    hobbyFilter: hobbyFilter?.value ?? "",
+    hobbyFilterPage2: hobbyFilterPage2?.value ?? "",
+    hobbyModeFilterPage2: hobbyModeFilterPage2?.value ?? "",
+  };
+  localStorage.setItem(PORTRAIT_HOBBY_FILTERS_KEY, JSON.stringify(state));
+}
+
+function restorePortraitHobbyFilterState() {
+  const raw = localStorage.getItem(PORTRAIT_HOBBY_FILTERS_KEY);
   if (!raw) return false;
   try {
-    const s = JSON.parse(raw);
-    if (searchInput && s.searchInput != null) searchInput.value = s.searchInput;
-    if (hobbyFilter && s.hobbyFilter != null) hobbyFilter.value = s.hobbyFilter;
-    if (bioLevelFishInput && s.bioLevelFish != null)
-      bioLevelFishInput.value = s.bioLevelFish;
-    if (bioLevelInsectInput && s.bioLevelInsect != null)
-      bioLevelInsectInput.value = s.bioLevelInsect;
-    if (bioLevelBirdInput && s.bioLevelBird != null)
-      bioLevelBirdInput.value = s.bioLevelBird;
-    if (sortBioSelect && s.sortBio != null) sortBioSelect.value = s.sortBio;
-    updatePlace1Options();
-    if (place1Filter && s.place1Filter != null)
-      place1Filter.value = s.place1Filter;
-    updatePlace2Options();
-    if (place2Filter && s.place2Filter != null)
-      place2Filter.value = s.place2Filter;
-    if (seasonFilter && s.seasonFilter != null)
-      seasonFilter.value = s.seasonFilter;
-    if (eventnameFilter && s.eventnameFilter != null)
-      eventnameFilter.value = s.eventnameFilter;
-    if (seasonFilter?.value === "otherevent")
-      eventnameFilter.style.visibility = "visible";
-    if (fishSubFilter && s.fishSubFilter != null)
-      fishSubFilter.value = s.fishSubFilter;
+    const state = JSON.parse(raw);
+    if (hobbyFilter && state.hobbyFilter != null)
+      hobbyFilter.value = state.hobbyFilter;
+    if (hobbyFilterPage2 && state.hobbyFilterPage2 != null)
+      hobbyFilterPage2.value = state.hobbyFilterPage2;
+    updateFishSubFilterOptions();
     updateFishSubFilterVisibility();
-    if (timeFilter && s.timeFilter != null) timeFilter.value = s.timeFilter;
-    if (weatherFilter && s.weatherFilter != null)
-      weatherFilter.value = s.weatherFilter;
-    if (catWeatherFilter && s.catWeatherFilter != null)
-      catWeatherFilter.value = s.catWeatherFilter;
-    if (s.viewOneColumn) {
-      result?.classList.add("one-column");
-      document.getElementById("view1")?.classList.add("active");
-      document.getElementById("view2")?.classList.remove("active");
-    }
-    if (searchInputPage2 && s.searchInputPage2 != null)
-      searchInputPage2.value = s.searchInputPage2;
-    if (hobbyFilterPage2 && s.hobbyFilterPage2 != null)
-      hobbyFilterPage2.value = s.hobbyFilterPage2;
-    if (hobbyModeFilterPage2 && s.hobbyModeFilterPage2 != null)
-      hobbyModeFilterPage2.value = s.hobbyModeFilterPage2;
-    if (userLevelGardenPage2Input && s.userLevelGardenPage2 != null)
-      userLevelGardenPage2Input.value = s.userLevelGardenPage2;
-    if (userLevelCookingPage2Input && s.userLevelCookingPage2 != null)
-      userLevelCookingPage2Input.value = s.userLevelCookingPage2;
-    if (seasonFilterPage2 && s.seasonFilterPage2 != null)
-      seasonFilterPage2.value = s.seasonFilterPage2;
-    if (eventnameFilterPage2 && s.eventnameFilterPage2 != null)
-      eventnameFilterPage2.value = s.eventnameFilterPage2;
-    if (eventnameFilterPage2)
-      eventnameFilterPage2.style.visibility =
-        seasonFilterPage2?.value === "otherevent" ? "visible" : "hidden";
-    if (sortPage2 && s.sortPage2 != null) sortPage2.value = s.sortPage2;
-    if (s.viewOneColumnPage2) {
-      resultPage2?.classList.add("one-column");
-      document.getElementById("view1Page2")?.classList.add("active");
-      document.getElementById("view2Page2")?.classList.remove("active");
-    }
-    if (searchInputShell && s.searchInputShell != null)
-      searchInputShell.value = s.searchInputShell;
-    if (bioLevelShellInput && s.bioLevelShell != null)
-      bioLevelShellInput.value = s.bioLevelShell;
-    if (timeFilterShell && s.timeFilterShell != null)
-      timeFilterShell.value = s.timeFilterShell;
-    if (weatherFilterShell && s.weatherFilterShell != null)
-      weatherFilterShell.value = s.weatherFilterShell;
-    if (sortShellSelect && s.sortShell != null)
-      sortShellSelect.value = s.sortShell;
-    if (s.viewOneColumnShell) {
-      resultShell?.classList.add("one-column");
-      document.getElementById("view1Shell")?.classList.add("active");
-      document.getElementById("view2Shell")?.classList.remove("active");
-    }
-    if (s.animalTypeSelect != null) {
-      const sel = document.getElementById("animalTypeSelect");
-      if (sel) {
-        sel.value = s.animalTypeSelect;
-        const type = sel.value;
-        const catSection = document.getElementById("animalSection-cat");
-        const dogSection = document.getElementById("animalSection-dog");
-        const wildSection = document.getElementById("animalSection-wild");
-        if (catSection) catSection.hidden = type !== "cat";
-        if (dogSection) dogSection.hidden = type !== "dog";
-        if (wildSection) wildSection.hidden = type !== "wild";
-      }
-    }
+    updatePage2SubFilterOptions();
+    if (hobbyModeFilterPage2 && state.hobbyModeFilterPage2 != null)
+      hobbyModeFilterPage2.value = state.hobbyModeFilterPage2;
     return true;
-  } catch (e) {
-    console.warn("フィルター状態のロードに失敗しました", e);
+  } catch (error) {
+    console.warn("縦画面フィルターの復元に失敗しました。", error);
     return false;
   }
 }
+
+function getDefaultSeasonFilterValue(select) {
+  const availableValues = new Set(
+    Array.from(select?.options || []).map((option) => option.value),
+  );
+  return (
+    ["primitivefes", "blockfes", "normal"].find((value) =>
+      availableValues.has(value),
+    ) || ""
+  );
+}
+
+function getDefaultFilterState(bookKey) {
+  const state = {};
+  for (const field of FILTER_FIELDS_BY_BOOK[bookKey] || []) {
+    state[field] = "";
+  }
+  if ("hobbyFilter" in state)
+    state.hobbyFilter = FILTER_HOBBY_BY_BOOK[bookKey] || "";
+  if ("hobbyFilterPage2" in state)
+    state.hobbyFilterPage2 = FILTER_HOBBY_BY_BOOK[bookKey] || "";
+  if ("seasonFilter" in state)
+    state.seasonFilter = getDefaultSeasonFilterValue(seasonFilter);
+  if ("seasonFilterPage2" in state)
+    state.seasonFilterPage2 = getDefaultSeasonFilterValue(seasonFilterPage2);
+  ["bioLevelFish", "bioLevelInsect", "bioLevelBird", "userLevelGardenPage2",
+    "userLevelCookingPage2", "bioLevelShell"].forEach((field) => {
+    if (field in state) state[field] = "1";
+  });
+  if ("sortPage2" in state) state.sortPage2 = "default";
+  if ("sortShell" in state) state.sortShell = "default";
+  if ("animalTypeSelect" in state) state.animalTypeSelect = "cat";
+  return state;
+}
+
+function migrateLegacyFilterState() {
+  const legacyRaw = localStorage.getItem(LEGACY_FILTER_STORAGE_KEY);
+  if (!legacyRaw) return {};
+  try {
+    const legacy = JSON.parse(legacyRaw);
+    if (!legacy || typeof legacy !== "object") return {};
+    const migrated = {};
+    const copyFields = (bookKey, fields) => {
+      const state = {};
+      fields.forEach((field) => {
+        if (Object.prototype.hasOwnProperty.call(legacy, field))
+          state[field] = legacy[field];
+      });
+      if (Object.keys(state).length) migrated[bookKey] = state;
+    };
+
+    copyFields(
+      getCreatureFilterBookKey(legacy.hobbyFilter),
+      CREATURE_FILTER_FIELDS,
+    );
+    copyFields(
+      getPage2FilterBookKey(legacy.hobbyFilterPage2),
+      PAGE2_FILTER_FIELDS,
+    );
+    copyFields("animals", FILTER_FIELDS_BY_BOOK.animals);
+    copyFields("cleaning", FILTER_FIELDS_BY_BOOK.cleaning);
+    localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(migrated));
+    return migrated;
+  } catch (error) {
+    console.warn("旧フィルター状態の移行に失敗しました。", error);
+    return {};
+  }
+}
+
+function readFilterStates() {
+  const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+  if (!raw) return migrateLegacyFilterState();
+  try {
+    const states = JSON.parse(raw);
+    return states && typeof states === "object" ? states : {};
+  } catch (error) {
+    console.warn("フィルター状態の読み込みに失敗しました。", error);
+    return {};
+  }
+}
+
+function saveFilterState(
+  bookKey = activeFilterBookKey || getFilterBookKeyForPage(),
+  overrides = {},
+) {
+  if (restoringFilterState || !FILTER_FIELDS_BY_BOOK[bookKey]) return false;
+  const states = readFilterStates();
+  const state = {};
+  FILTER_FIELDS_BY_BOOK[bookKey].forEach((field) => {
+    const control = document.getElementById(field);
+    if (control) state[field] = control.value;
+    else if (states[bookKey]?.[field] != null)
+      state[field] = states[bookKey][field];
+  });
+  Object.assign(state, overrides);
+  if (FILTER_HOBBY_BY_BOOK[bookKey] && "hobbyFilter" in state)
+    state.hobbyFilter = FILTER_HOBBY_BY_BOOK[bookKey];
+  if (bookKey === "creatures") state.hobbyFilter = "";
+  states[bookKey] = state;
+  localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(states));
+  if (!zukanLandscapeQuery.matches) savePortraitHobbyFilterState();
+  return true;
+}
+
+function switchPortraitFilterBook(nextBookKey, categoryField) {
+  if (zukanLandscapeQuery.matches || nextBookKey === activeFilterBookKey) return;
+  const previousBookKey = activeFilterBookKey;
+  if (FILTER_FIELDS_BY_BOOK[previousBookKey]) {
+    const overrides = {};
+    if (categoryField === "hobbyFilterPage2") {
+      const savedPreviousState = readFilterStates()[previousBookKey];
+      overrides.hobbyFilterPage2 =
+        savedPreviousState?.hobbyFilterPage2 ??
+        FILTER_HOBBY_BY_BOOK[previousBookKey] ??
+        "";
+    }
+    saveFilterState(previousBookKey, overrides);
+  }
+  loadFilterState(nextBookKey);
+}
+
+function applyAnimalFilterState(state) {
+  const animalTypeSelect = document.getElementById("animalTypeSelect");
+  if (animalTypeSelect && state.animalTypeSelect != null) {
+    animalTypeSelect.value = state.animalTypeSelect;
+    const type = animalTypeSelect.value;
+    const catSection = document.getElementById("animalSection-cat");
+    const dogSection = document.getElementById("animalSection-dog");
+    const wildSection = document.getElementById("animalSection-wild");
+    if (catSection) catSection.hidden = type !== "cat";
+    if (dogSection) dogSection.hidden = type !== "dog";
+    if (wildSection) wildSection.hidden = type !== "wild";
+  }
+  if (catSearchInput) catSearchInput.value = state.catSearchInput || "";
+  if (dogSearchInput) dogSearchInput.value = state.dogSearchInput || "";
+  if (!catFilterOptionsReady) return;
+
+  if (catPlace1Filter) catPlace1Filter.value = state.catPlace1Filter || "";
+  rebuildCatPlace2Options?.(catPlace1Filter?.value || "");
+  if (catPlace2Filter) catPlace2Filter.value = state.catPlace2Filter || "";
+  if (catTimeFilter) catTimeFilter.value = state.catTimeFilter || "";
+  if (catWeatherFilter) catWeatherFilter.value = state.catWeatherFilter || "";
+}
+
+function syncPage2SearchInputs() {
+  const isCooking = hobbyFilterPage2?.value === "料理";
+  if (cookingIngredientSearchWrap)
+    cookingIngredientSearchWrap.hidden = !isCooking;
+  if (searchInputPage2) {
+    const label = isCooking ? "料理名で検索" : "名前で検索";
+    searchInputPage2.placeholder = label;
+    searchInputPage2.setAttribute("aria-label", label);
+  }
+}
+
+function applyFilterState(bookKey, state) {
+  if (bookKey === "fish" || bookKey === "insect" || bookKey === "bird" ||
+      bookKey === "creatures") {
+    const hobby =
+      bookKey === "creatures"
+        ? ""
+        : FILTER_HOBBY_BY_BOOK[bookKey] || state.hobbyFilter || "";
+    if (hobbyFilter) hobbyFilter.value = hobby;
+    if (bioLevelFishInput) bioLevelFishInput.value = state.bioLevelFish || "1";
+    if (bioLevelInsectInput)
+      bioLevelInsectInput.value = state.bioLevelInsect || "1";
+    if (bioLevelBirdInput) bioLevelBirdInput.value = state.bioLevelBird || "1";
+    if (seasonFilter) seasonFilter.value = state.seasonFilter || "";
+    if (eventnameFilter) {
+      eventnameFilter.value = state.eventnameFilter || "";
+      eventnameFilter.style.visibility =
+        seasonFilter?.value === "otherevent" ? "visible" : "hidden";
+    }
+    updateFishSubFilterOptions();
+    if (fishSubFilter) fishSubFilter.value = state.fishSubFilter || "";
+    updatePlace1Options();
+    if (place1Filter) place1Filter.value = state.place1Filter || "";
+    updatePlace2Options();
+    if (place2Filter) place2Filter.value = state.place2Filter || "";
+    if (timeFilter) timeFilter.value = state.timeFilter || "";
+    if (weatherFilter) weatherFilter.value = state.weatherFilter || "";
+    if (searchInput) searchInput.value = state.searchInput || "";
+    updateFishSubFilterVisibility();
+    return;
+  }
+
+  if (bookKey === "gardening" || bookKey === "cooking" ||
+      bookKey === "production") {
+    if (hobbyFilterPage2)
+      hobbyFilterPage2.value =
+        state.hobbyFilterPage2 ??
+        FILTER_HOBBY_BY_BOOK[bookKey] ??
+        "";
+    if (seasonFilterPage2)
+      seasonFilterPage2.value = state.seasonFilterPage2 || "";
+    if (eventnameFilterPage2) {
+      eventnameFilterPage2.value = state.eventnameFilterPage2 || "";
+      eventnameFilterPage2.style.visibility =
+        seasonFilterPage2?.value === "otherevent" ? "visible" : "hidden";
+    }
+    updatePage2SubFilterOptions();
+    if (hobbyModeFilterPage2)
+      hobbyModeFilterPage2.value = state.hobbyModeFilterPage2 || "";
+    if (userLevelGardenPage2Input)
+      userLevelGardenPage2Input.value = state.userLevelGardenPage2 || "1";
+    if (userLevelCookingPage2Input)
+      userLevelCookingPage2Input.value = state.userLevelCookingPage2 || "1";
+    if (sortPage2) sortPage2.value = state.sortPage2 || "default";
+    if (searchInputPage2) searchInputPage2.value = state.searchInputPage2 || "";
+    if (ingredientSearchInputPage2) {
+      ingredientSearchInputPage2.value =
+        bookKey === "cooking" ? state.ingredientSearchInputPage2 || "" : "";
+    }
+    syncPage2SearchInputs();
+    return;
+  }
+
+  if (bookKey === "animals") {
+    applyAnimalFilterState(state);
+    return;
+  }
+
+  if (bookKey === "cleaning") {
+    if (bioLevelShellInput)
+      bioLevelShellInput.value = state.bioLevelShell || "1";
+    if (searchInputShell) searchInputShell.value = state.searchInputShell || "";
+    if (timeFilterShell) timeFilterShell.value = state.timeFilterShell || "";
+    if (weatherFilterShell)
+      weatherFilterShell.value = state.weatherFilterShell || "";
+    if (sortShellSelect) sortShellSelect.value = state.sortShell || "default";
+  }
+}
+
+function loadFilterState(bookKey = getFilterBookKeyForPage()) {
+  if (!FILTER_FIELDS_BY_BOOK[bookKey]) return false;
+  const states = readFilterStates();
+  const savedState = states[bookKey];
+  const state = {
+    ...getDefaultFilterState(bookKey),
+    ...(savedState && typeof savedState === "object" ? savedState : {}),
+  };
+  restoringFilterState = true;
+  try {
+    applyFilterState(bookKey, state);
+    activeFilterBookKey = bookKey;
+  } finally {
+    restoringFilterState = false;
+  }
+  return Boolean(savedState);
+}
+
+function restoreFilterStateForBook(bookKey) {
+  if (!FILTER_FIELDS_BY_BOOK[bookKey]) return;
+  loadFilterState(bookKey);
+  if (bookKey === "fish" || bookKey === "insect" || bookKey === "bird" ||
+      bookKey === "creatures") {
+    filterCreatures();
+  } else if (bookKey === "gardening" || bookKey === "cooking" ||
+      bookKey === "production") {
+    filterAndRenderPage2();
+  } else if (bookKey === "animals") {
+    document
+      .getElementById("animalTypeSelect")
+      ?.dispatchEvent(new Event("change", { bubbles: true }));
+    renderPage3FishList();
+    renderPageDogList();
+  } else if (bookKey === "cleaning") {
+    filterShell();
+  }
+}
+
+function restoreFilterStateForPage(pageId) {
+  const bookKey = getFilterBookKeyForPage(pageId);
+  if (FILTER_FIELDS_BY_BOOK[bookKey]) restoreFilterStateForBook(bookKey);
+}
+
+function getSavedFilterStateForBook(bookKey) {
+  return readFilterStates()[bookKey] || null;
+}
+
+window.saveFilterStateForBook = saveFilterState;
+window.restoreFilterStateForBook = restoreFilterStateForBook;
+window.restoreFilterStateForPage = restoreFilterStateForPage;
 
 /**
  * 各クリーチャーの獲得/★5/マスター状態と
@@ -1048,12 +2249,15 @@ function saveState() {
     showAcquired,
     showFiveStar,
     showMaster,
+    starMasterFilterMode,
     showAcquiredPage2,
     showFiveStarPage2,
     showMasterPage2,
+    starMasterFilterModePage2,
     showAcquiredShell,
     showFiveStarShell,
     showMasterShell,
+    starMasterFilterModeShell,
     creatures: creatures.map((c) => ({
       id: c.id ?? c.name,
       name: c.name,
@@ -1088,18 +2292,30 @@ function loadState() {
     if (typeof obj.showAcquired === "boolean") showAcquired = obj.showAcquired;
     if (typeof obj.showFiveStar === "boolean") showFiveStar = obj.showFiveStar;
     if (typeof obj.showMaster === "boolean") showMaster = obj.showMaster;
+    if (obj.starMasterFilterMode === "or" || obj.starMasterFilterMode === "and")
+      starMasterFilterMode = obj.starMasterFilterMode;
     if (typeof obj.showAcquiredPage2 === "boolean")
       showAcquiredPage2 = obj.showAcquiredPage2;
     if (typeof obj.showFiveStarPage2 === "boolean")
       showFiveStarPage2 = obj.showFiveStarPage2;
     if (typeof obj.showMasterPage2 === "boolean")
       showMasterPage2 = obj.showMasterPage2;
+    if (
+      obj.starMasterFilterModePage2 === "or" ||
+      obj.starMasterFilterModePage2 === "and"
+    )
+      starMasterFilterModePage2 = obj.starMasterFilterModePage2;
     if (typeof obj.showAcquiredShell === "boolean")
       showAcquiredShell = obj.showAcquiredShell;
     if (typeof obj.showFiveStarShell === "boolean")
       showFiveStarShell = obj.showFiveStarShell;
     if (typeof obj.showMasterShell === "boolean")
       showMasterShell = obj.showMasterShell;
+    if (
+      obj.starMasterFilterModeShell === "or" ||
+      obj.starMasterFilterModeShell === "and"
+    )
+      starMasterFilterModeShell = obj.starMasterFilterModeShell;
     if (Array.isArray(obj.creatures)) {
       obj.creatures.forEach((stored) => {
         const storedKey = stored.id ?? stored.name;
@@ -1134,6 +2350,15 @@ function loadState() {
  * @param {Array} shownList - 現在表示中のクリーチャー配列
  */
 function updateCounters(shownList) {
+  if (
+    !totalCountEl ||
+    !displayCountEl ||
+    !acquiredCountEl ||
+    !star5CountEl ||
+    !masterCountEl
+  ) {
+    return;
+  }
   totalCountEl.textContent = `全件：${creatures.length}`;
   displayCountEl.textContent = `表示：${shownList.length}`;
   acquiredCountEl.textContent = `獲得：${creatures.filter((c) => c.acquired).length}`;
@@ -1147,7 +2372,15 @@ function updateCounters(shownList) {
  * @param {Array} shownList - 現在表示中のページ2アイテム配列
  */
 function updateCountersPage2(shownList) {
-  if (!totalCountPage2El) return;
+  if (
+    !totalCountPage2El ||
+    !displayCountPage2El ||
+    !acquiredCountPage2El ||
+    !star5CountPage2El ||
+    !masterCountPage2El
+  ) {
+    return;
+  }
   const countableItems = page2Creatures.filter(
     (item) => !isPage2StoreIngredient(item),
   );
@@ -1169,13 +2402,26 @@ function updateToggleButtonsPage2() {
     "aria-pressed",
     showAcquiredPage2.toString(),
   );
-  acquiredTogglePage2.textContent = `獲得 ${showAcquiredPage2 ? "ON" : "OFF"}`;
+  acquiredTogglePage2.textContent = "獲得";
   star5TogglePage2.classList.toggle("active", showFiveStarPage2);
   star5TogglePage2.setAttribute("aria-pressed", showFiveStarPage2.toString());
-  star5TogglePage2.textContent = `★5 ${showFiveStarPage2 ? "ON" : "OFF"}`;
+  star5TogglePage2.textContent = "★5";
   masterTogglePage2.classList.toggle("active", showMasterPage2);
   masterTogglePage2.setAttribute("aria-pressed", showMasterPage2.toString());
-  masterTogglePage2.textContent = `マスター ${showMasterPage2 ? "ON" : "OFF"}`;
+  masterTogglePage2.textContent = "マスター";
+  if (starMasterModeTogglePage2) {
+    starMasterModeTogglePage2.dataset.mode = starMasterFilterModePage2;
+    starMasterModeTogglePage2.textContent =
+      starMasterFilterModePage2.toUpperCase();
+    starMasterModeTogglePage2.setAttribute(
+      "aria-label",
+      `★5とマスターの絞り込み条件: ${starMasterFilterModePage2.toUpperCase()}`,
+    );
+    starMasterModeTogglePage2.setAttribute(
+      "aria-pressed",
+      (starMasterFilterModePage2 === "and").toString(),
+    );
+  }
 }
 
 function updateCountersShell(shownList) {
@@ -1198,13 +2444,26 @@ function updateToggleButtonsShell() {
     "aria-pressed",
     showAcquiredShell.toString(),
   );
-  acquiredToggleShell.textContent = `獲得 ${showAcquiredShell ? "ON" : "OFF"}`;
+  acquiredToggleShell.textContent = "獲得";
   star5ToggleShell.classList.toggle("active", showFiveStarShell);
   star5ToggleShell.setAttribute("aria-pressed", showFiveStarShell.toString());
-  star5ToggleShell.textContent = `★5 ${showFiveStarShell ? "ON" : "OFF"}`;
+  star5ToggleShell.textContent = "★5";
   masterToggleShell.classList.toggle("active", showMasterShell);
   masterToggleShell.setAttribute("aria-pressed", showMasterShell.toString());
-  masterToggleShell.textContent = `マスター ${showMasterShell ? "ON" : "OFF"}`;
+  masterToggleShell.textContent = "マスター";
+  if (starMasterModeToggleShell) {
+    starMasterModeToggleShell.dataset.mode = starMasterFilterModeShell;
+    starMasterModeToggleShell.textContent =
+      starMasterFilterModeShell.toUpperCase();
+    starMasterModeToggleShell.setAttribute(
+      "aria-label",
+      `★5とマスターの絞り込み条件: ${starMasterFilterModeShell.toUpperCase()}`,
+    );
+    starMasterModeToggleShell.setAttribute(
+      "aria-pressed",
+      (starMasterFilterModeShell === "and").toString(),
+    );
+  }
 }
 
 // 獲得トグルをOFFにすると、★5・マスタートグルも連動してOFFになる
@@ -1242,6 +2501,13 @@ masterToggle.addEventListener("click", () => {
     showAcquired = true;
   }
 
+  updateToggleButtons();
+  saveState();
+  filterCreatures();
+});
+
+starMasterModeToggle?.addEventListener("click", () => {
+  starMasterFilterMode = starMasterFilterMode === "or" ? "and" : "or";
   updateToggleButtons();
   saveState();
   filterCreatures();
@@ -1410,7 +2676,7 @@ function updateFishSubFilterOptions() {
 function updateFishSubFilterVisibility() {
   if (!fishSubFilter) return;
   const isFishing = hobbyFilter.value === "釣り";
-  fishSubFilter.style.visibility = isFishing ? "visible" : "hidden";
+  fishSubFilter.style.display = isFishing ? "" : "none";
   if (!isFishing) fishSubFilter.value = "";
 }
 
@@ -1578,6 +2844,7 @@ function renderList(list, hobbyLevelMap, _opts) {
     hobbyLevelMap = {};
   if (list.length === 0) {
     _outputEl.innerHTML = "<p>条件に合う生き物がいません。</p>";
+    if (_outputEl === result) syncZukanBookLayout();
     return;
   }
 
@@ -1663,56 +2930,63 @@ function renderList(list, hobbyLevelMap, _opts) {
     if (topName) topPriceNames.add(topName);
   });
 
-  // 各（場所2×時間×天候）ごとの現在出現可能な生物数を集計し、各生物の最少競合環境を算出
-  // 通常生物に加え、開催中のシーズン・フェス・その他イベントの生物だけを競合に含める
-  const envCountByP2 = new Map();
+  // 趣味別の競合数を数え、魚は魚影サイズも一致する個体だけを競合に含める
+  const envCountByGroup = new Map();
   const bestEnvCompetitionCreatures = creatures.filter(
     isCurrentlyAvailableForBestEnv,
   );
   bestEnvCompetitionCreatures.forEach((c) => {
-    for (const p2 of c.places2 || []) {
+    const group = getBestEnvCompetitionGroupKey(c);
+    if (!group) return;
+    for (const { key: placeKey } of getBestEnvPlaceEntries(c)) {
       for (const t of c.times || []) {
-        for (const w of c.weathers || []) {
-          const key = `${p2}|${t}|${w}`;
-          envCountByP2.set(key, (envCountByP2.get(key) || 0) + 1);
+        for (const w of getCreatureWeathersAtTime(c, t)) {
+          const key = `${group}|${placeKey}|${t}|${w}`;
+          envCountByGroup.set(key, (envCountByGroup.get(key) || 0) + 1);
         }
       }
     }
   });
   creatures.forEach((c) => {
-    if (c.hobby !== "釣り") {
-      c._bestEnv = [];
-      return;
-    }
-    const p2s = c.places2 || [];
+    const group = getBestEnvCompetitionGroupKey(c);
+    const places = getBestEnvPlaceEntries(c);
     const times = c.times || [];
     const weathers = c.weathers || [];
-    if (!p2s.length || !times.length || !weathers.length) {
+    if (!group || !places.length || !times.length || !weathers.length) {
       c._bestEnv = [];
+      c._bestEnvPlaceKeys = new Set();
+      c._bestEnvRivals = undefined;
       return;
     }
     let min = Infinity;
     const bestCombos = [];
-    for (const p2 of p2s) {
+    for (const { key: placeKey, place } of places) {
       for (const t of times) {
-        for (const w of weathers) {
-          const rivals = (envCountByP2.get(`${p2}|${t}|${w}`) || 1) - 1;
+        for (const w of getCreatureWeathersAtTime(c, t)) {
+          const rivals =
+            (envCountByGroup.get(`${group}|${placeKey}|${t}|${w}`) || 1) - 1;
           if (rivals < min) {
             min = rivals;
             bestCombos.length = 0;
-            bestCombos.push({ p2, t, w });
-          } else if (rivals === min) bestCombos.push({ p2, t, w });
+            bestCombos.push({ placeKey, place, t, w });
+          } else if (rivals === min) bestCombos.push({ placeKey, place, t, w });
         }
       }
     }
-    const bestEnvP2s = new Set(bestCombos.map((b) => b.p2));
+    if (bestCombos.length === 0) {
+      c._bestEnv = [];
+      c._bestEnvPlaceKeys = new Set();
+      c._bestEnvRivals = undefined;
+      return;
+    }
+    const bestEnvPlaceKeys = new Set(bestCombos.map((b) => b.placeKey));
     const bestEnvUniq = [];
     for (const { t, w } of bestCombos) {
       if (!bestEnvUniq.some((b) => b.t === t && b.w === w))
         bestEnvUniq.push({ t, w });
     }
     c._bestEnv = bestEnvUniq;
-    c._bestEnvP2s = bestEnvP2s;
+    c._bestEnvPlaceKeys = bestEnvPlaceKeys;
     c._bestEnvRivals = min;
   });
 
@@ -1720,45 +2994,56 @@ function renderList(list, hobbyLevelMap, _opts) {
   const generateCard = (c) => {
     // 金縁表示対象かどうか
     const isTopPrice = topPriceNames.has(c.name);
-    // 趣味レベルでアンロック済みかどうか
-    const unlocked = (hobbyLevelMap[c.hobby] ?? 10) >= c.level;
-    const hobbyStyle = getHobbyCardStyle(c.hobby, unlocked);
+    const hobbyStyle = getCreatureCardLevelStyle(c.hobby, c.level);
     const cardClass = `card card-hobby`;
+    const primarySeason = getPrimarySeasonValue(c.season ?? "normal");
+    const seasonLabel = formatBookSeasonLabel(
+      primarySeason,
+      primarySeason === "otherevent" && c.eventname
+        ? c.eventname
+        : SEASON_LABELS[primarySeason] || primarySeason,
+    );
     // 場所1の背景画像を取得（場所への視覚的ヒント）
     const placeBackgroundName = getPlace1BackgroundName(c.places1);
     const placeBackgroundMarkup = placeBackgroundName
       ? `<img class="card-place-bg" src="img/other/${placeBackgroundName}.png" alt="" aria-hidden="true" onerror="this.remove()">`
       : "";
 
-    const placesSet = new Set(c.places1 || []);
-    const mainPlaceBadgeMarkup = `<div class="place-main-badges">${ALL_PLACE1_MAIN.map(({ key, emoji }) => `<span class="place-main-badge ${placesSet.has(key) ? "place-main-badge--on" : "place-main-badge--off"}" data-place="${key}">${emoji}<span class="place-main-badge-name">${key}</span></span>`).join("")}</div>`;
-    const waterPlaces = (c.places1 || []).filter((p) => WATER_PLACE_ICONS[p]);
-    const waterBadgesInner = waterPlaces.length
-      ? `<div class="place-water-badges">${waterPlaces.map((p) => `<span class="place-water-badge ${WATER_PLACE_CLASSES[p]}">${WATER_PLACE_ICONS[p]}<span class="place-water-badge-name">${p.replace("★", "")}</span></span>`).join("")}</div>`
-      : "";
-    const placeBadgeMarkup = isNameOnlyFestivalItem(c)
-      ? ""
-      : `<div class="place-badges-container">${mainPlaceBadgeMarkup}${waterBadgesInner}</div>`;
-
-    const metaLines = [];
-    if (c.places2?.length) {
-      const p2Parts = c.places2.map((p) =>
-        c._bestEnvP2s?.has(p) ? `<span class="place2-best-env">${p}</span>` : p,
-      );
-      metaLines.push(`<strong>\u{1F4CD} ${p2Parts.join(" / ")}</strong>`);
-    }
-    if (c.weathers) {
-      // 天候は画像行で表示するため metaLines には追加しない
-    }
+    const place1Parts = (c.places1 || []).map((place) =>
+      !c.places2?.length && c._bestEnvPlaceKeys?.has(`場所1:${place}`)
+        ? `<span class="place1-best-env">${place}</span>`
+        : place,
+    );
+    const place1Value = place1Parts.length ? place1Parts.join(" / ") : "—";
+    const place2Parts = (c.places2 || []).map((p) =>
+      c._bestEnvPlaceKeys?.has(`場所2:${p}`)
+        ? `<span class="place2-best-env">${p}</span>`
+        : p,
+    );
+    const place2Value = place2Parts.length ? place2Parts.join(" / ") : "—";
 
     const ALL_WEATHERS_CARD = ["晴れ", "雨(雪)", "虹"];
     const weatherSet = new Set(c.weathers || []);
     const star5WeatherSet = new Set(c.star5Weathers || []);
+    const star5TimeSet = new Set(c.star5Times || []);
     const bestEnvTimeSet = new Set((c._bestEnv || []).map((e) => e.t));
     const bestEnvWeatherSet = new Set((c._bestEnv || []).map((e) => e.w));
-    const weatherRowMarkup = isNameOnlyFestivalItem(c)
-      ? ""
-      : `<div class="card-weather-row"><span class="card-row-label">天気：</span>${ALL_WEATHERS_CARD.map((w) => `<span class="card-weather-chip${weatherSet.has(w) ? "" : " card-weather-chip--off"}${star5WeatherSet.has(w) ? " card-weather-chip--star5" : ""}${bestEnvWeatherSet.has(w) ? " card-weather-chip--best-env" : ""}" data-label="${w}"><img class="card-weather-chip-img" src="img/other/${w}.png" alt="${w}" onerror="this.closest('.card-weather-chip').style.display='none'"></span>`).join("")}</div>`;
+    const bestEnvNoteMarkup = c._bestEnv?.length
+      ? `<span class="card-best-env-note">※緑枠は単体狙いのおすすめの環境を表しています。</span>`
+      : "";
+    const star5NoteMarkup =
+      c.hobby === "野鳥観察" &&
+      (star5WeatherSet.size > 0 || star5TimeSet.size > 0)
+        ? `<span class="card-star5-note">※金枠は★5の天気・時間を表しています。</span>`
+        : "";
+    const weatherIconsMarkup = ALL_WEATHERS_CARD.map((w) => `<span class="card-weather-chip${weatherSet.has(w) ? "" : " card-weather-chip--off"}${star5WeatherSet.has(w) ? " card-weather-chip--star5" : ""}${bestEnvWeatherSet.has(w) ? " card-weather-chip--best-env" : ""}" data-label="${w}"><img class="card-weather-chip-img" src="img/other/${w}.png" alt="${w}" onerror="this.closest('.card-weather-chip').style.display='none'"></span>`).join("");
+    const weatherRowMarkup = (
+      className = "card-weather-row",
+      includeNotes = true,
+    ) =>
+      isNameOnlyFestivalItem(c)
+        ? ""
+        : `<div class="${className}"><span class="card-row-label">天気：</span>${weatherIconsMarkup}${includeNotes ? bestEnvNoteMarkup : ""}</div>`;
 
     const TIME_SLOTS = [
       { key: "00-06", emoji: "\u{1F319}", dataLabel: "深夜 00:00～06:00" },
@@ -1767,15 +3052,16 @@ function renderList(list, hobbyLevelMap, _opts) {
       { key: "18-00", emoji: "🌇", dataLabel: "夜 18:00～00:00" },
     ];
     const timeSet = new Set(c.times || []);
-    const star5TimeSet = new Set(c.star5Times || []);
-    const timeRowMarkup = isNameOnlyFestivalItem(c)
-      ? ""
-      : `<div class="card-time-row"><span class="card-row-label">時間：</span>${TIME_SLOTS.map(
-          ({ key, emoji, dataLabel }) => {
-            const [tStart, tEnd] = key.split("-");
-            return `<span class="card-time-badge${timeSet.has(key) ? " card-time-badge--on" : " card-time-badge--off"}${star5TimeSet.size > 0 && star5TimeSet.has(key) ? " card-time-badge--star5" : ""}${bestEnvTimeSet.has(key) ? " card-time-badge--best-env" : ""}" data-label="${dataLabel}"><span class="card-time-start">${tStart}</span>${emoji}<span class="card-time-end">${tEnd}</span></span>`;
-          },
-        ).join("")}</div>`;
+    const timeIconsMarkup = TIME_SLOTS.map(({ key, emoji, dataLabel }) => {
+      const [tStart, tEnd] = key
+        .split("-")
+        .map((hour) => hour.padStart(2, "0"));
+      return `<span class="card-time-badge${timeSet.has(key) ? " card-time-badge--on" : " card-time-badge--off"}${star5TimeSet.size > 0 && star5TimeSet.has(key) ? " card-time-badge--star5" : ""}${bestEnvTimeSet.has(key) ? " card-time-badge--best-env" : ""}" data-label="${dataLabel}"><span class="card-time-start">${tStart}</span><span class="card-time-icon">${emoji}</span><span class="card-time-end">${tEnd}</span></span>`;
+    }).join("");
+    const timeRowMarkup = (className = "card-time-row") =>
+      isNameOnlyFestivalItem(c)
+        ? ""
+        : `<div class="${className}"><span class="card-row-label">時間：</span>${timeIconsMarkup}</div>`;
 
     const star1Data = c.rarityData.find((r) => r.star === 1);
     const star2Data = c.rarityData.find((r) => r.star === 2);
@@ -1784,9 +3070,37 @@ function renderList(list, hobbyLevelMap, _opts) {
     const baseStar1Tc = star1Data?.tc ?? 0;
     const baseStar2Tc =
       star2Data?.tc ?? (star1Data ? (star1Data.tc ?? 0) * 4 : 0);
+    const star5PriceData = c.rarityData.find((r) => r.star === 5);
+    const star5Price =
+      c.noStar || c.hobby === "海洋清掃" || c.rarityData.length === 0
+        ? null
+        : star5PriceData?.price > 0
+          ? star5PriceData.price
+          : c.hobby === "野鳥観察"
+            ? baseStar2 * 8
+            : Math.floor(baseStar1 * 8);
 
-    // レアリティブロック（☦1〜☦5）の売値・TC計算
-    // 野鳥観察は☦2基準（☦1は4分の1）、それ以外は☦1基準（各倍率を乗算）
+    const star5TcData = c.rarityData.find((r) => r.star === 5);
+    const showTc =
+      c.season !== "normal" &&
+      !isOtherEvent(c.season) &&
+      !isMultiSeasonNormal(c.season);
+    const star5TcValue =
+      !showTc ||
+      c.noStar ||
+      c.hobby === "海洋清掃" ||
+      c.rarityData.length === 0 ||
+      isNameOnlyFestivalItem(c)
+        ? 0
+        : star5TcData?.tc > 0
+          ? star5TcData.tc
+          : c.hobby === "野鳥観察"
+            ? baseStar2Tc * 8
+            : Math.floor(baseStar1Tc * 8);
+    const star5Tc = star5TcValue > 0 ? star5TcValue : null;
+
+    // レアリティブロック（★1〜★5）の売値・TC計算
+    // 野鳥観察は★2基準（★1は4分の1）、それ以外は★1基準（各倍率を乗算）
     const rarityStars =
       c.hobby === "海洋清掃"
         ? [1, 2, 3, 4, 10]
@@ -1853,23 +3167,60 @@ function renderList(list, hobbyLevelMap, _opts) {
 
             const price = original > 0 ? original : calculatedPrice;
             const tc = originalTc > 0 ? originalTc : calculatedTc;
-            const showTc =
+            const showTcForRarity =
               c.season !== "normal" &&
               !isOtherEvent(c.season) &&
               !isMultiSeasonNormal(c.season);
             return `
       <div class="rarity-block">
-        <span class="badge">★${star} 売値：${price}G${showTc ? ` / TC：${tc}C` : ""}</span>
+        <span class="badge">★${star} 売値：${price}G${showTcForRarity ? ` / TC：${tc}C` : ""}</span>
       </div>
     `;
           })
           .join("");
 
     const noteLines = getNoteLines(c.note);
-    if (c._bestEnv?.length) {
-      noteLines.push("緑枠は単体狙いのおすすめの環境を表しています。");
-    }
-
+    const noteDisplayLines = noteLines.length
+      ? noteLines
+      : isNameOnlyFestivalItem(c)
+        ? []
+        : ["特になし"];
+    const hasBookCreatureDetails =
+      ["釣り", "虫捕り", "野鳥観察"].includes(c.hobby) &&
+      !isNameOnlyFestivalItem(c);
+    const frontTimeRowMarkup = timeRowMarkup();
+    const frontWeatherRowMarkup = hasBookCreatureDetails
+      ? weatherRowMarkup("card-weather-row", false)
+      : weatherRowMarkup();
+    const environmentNotesMarkup =
+      hasBookCreatureDetails && (bestEnvNoteMarkup || star5NoteMarkup)
+        ? `<div class="card-environment-notes">${bestEnvNoteMarkup}${star5NoteMarkup}</div>`
+        : "";
+    const bookTimeRowMarkup = hasBookCreatureDetails
+      ? timeRowMarkup("card-time-row card-environment-row")
+      : "";
+    const bookWeatherRowMarkup = hasBookCreatureDetails
+      ? weatherRowMarkup("card-weather-row card-environment-row", false)
+      : "";
+    const bookEnvironmentNotesMarkup = hasBookCreatureDetails
+      ? `${bestEnvNoteMarkup}${star5NoteMarkup}`
+      : "";
+    const bookCreatureDetailsMarkup = hasBookCreatureDetails
+      ? `<div class="card-book-creature-details">
+          <div class="card-location-group">
+            <span class="card-location-heading">環境</span>
+            ${bookTimeRowMarkup}
+            ${bookWeatherRowMarkup}
+            ${bookEnvironmentNotesMarkup}
+          </div>
+          <div class="card-location-group">
+            <span class="card-location-heading">備考</span>
+            <span class="card-location-value">${noteDisplayLines.join("<br>")}</span>
+          </div>
+        </div>`
+      : "";
+    const fishShadowLabel =
+      c.hobby === "釣り" && c.fishShadow ? `魚影：${c.fishShadow}` : "";
     // --- にゃんこカード用：好物・偏食・チェックボタン追加 ---
     let catInfoBlock = "";
     if (c.isCatCard) {
@@ -1884,20 +3235,36 @@ function renderList(list, hobbyLevelMap, _opts) {
       `;
     }
     return `
-      <div class="card card-flip${c.acquired ? "" : " card-not-acquired"}" data-name="${c.name}" role="button" tabindex="0" aria-label="${c.name}の詳細カードを裏返す">
+      <div class="card card-flip${c.acquired ? "" : " card-not-acquired"}${hasBookCreatureDetails ? " card-book-moved-environment" : ""}" data-name="${c.name}" role="button" tabindex="0" aria-label="${c.name}の詳細カードを裏返す">
         <div class="card-inner">
-          <div class="card-front ${cardClass}" style="${hobbyStyle}">
+          <div class="card-front ${cardClass} card-creature-front" style="${hobbyStyle}">
             ${placeBackgroundMarkup}
-            ${placeBadgeMarkup}
-            ${c.img ? `<img class="card-img" src="${c.img}" alt="${c.name}" loading="eager">` : ""}
             <div class="card-header">
-              <span class="card-name">${c.name}</span>
-              <span class="card-category">（${c.hobby}）${isNameOnlyFestivalItem(c) || c.level == null ? "" : `<span class="card-level">Lv.${c.level}</span>`}</span>
+              <span class="card-name" style="--card-name-length:${Array.from(c.name).length}">${c.name}</span>
+              <span class="card-book-season">${seasonLabel}</span>
+            </div>
+            <div class="card-creature-main">
+              <div class="card-image-frame">
+                ${c.img ? `<img class="card-img" src="${c.img}" alt="${c.name}" loading="eager">` : ""}
+              </div>
+              <div class="card-location-column">
+                <div class="card-location-group">
+                  <span class="card-location-heading">生息場所</span>
+                  <span class="card-location-value">区分：${place1Value}</span>
+                  <span class="card-location-value">詳細：${place2Value}</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-book-meta">
+              <span>Lv.${c.level ?? "?"}</span>
+              ${fishShadowLabel ? `<span>${fishShadowLabel}</span>` : ""}
+              ${star5Price === null ? "" : `<span>売値：${star5Price}G(★5)</span>`}
+              ${star5Tc === null ? "" : `<span class="card-book-meta-tc">TC：${star5Tc}C(★5)</span>`}
             </div>
             ${isNameOnlyFestivalItem(c) ? '<div class="note">詳細データ未登録</div>' : ""}
-            ${metaLines.length ? `<div class="meta">${metaLines.join("<br>")}</div>` : ""}
-            ${timeRowMarkup}
-            ${weatherRowMarkup}
+            ${frontTimeRowMarkup}
+            ${frontWeatherRowMarkup}
+            ${environmentNotesMarkup}
             ${catInfoBlock}
             ${
               c.hobby === "釣り"
@@ -1943,8 +3310,9 @@ function renderList(list, hobbyLevelMap, _opts) {
             <div class="rarity-list">
               ${rarityBlocks}
             </div>
+            ${bookCreatureDetailsMarkup}
             ${isNameOnlyFestivalItem(c) ? '<div class="note">詳細データ未登録</div>' : ""}
-            ${noteLines.length ? `<div class="note">備考：${noteLines.join("<br>")}</div>` : ""}
+            ${noteDisplayLines.length ? `<div class="note${hasBookCreatureDetails ? " card-standard-creature-note" : ""}">備考：${noteDisplayLines.join("<br>")}</div>` : ""}
           </div>
         </div>
       </div>
@@ -1965,7 +3333,10 @@ function renderList(list, hobbyLevelMap, _opts) {
     const group = sortByHobby(
       list.filter((c) => getPrimarySeasonValue(c.season) === season),
     );
-    const label = SEASON_LABELS[season] || season;
+    const label = formatBookSeasonLabel(
+      season,
+      SEASON_LABELS[season] || season,
+    );
     html += `<div class="creature-group"><h2>${label}</h2><div class="creature-group-content">${group.map(generateCard).join("")}</div></div>`;
   });
 
@@ -1973,7 +3344,10 @@ function renderList(list, hobbyLevelMap, _opts) {
     const group = list.filter(
       (c) => getPrimarySeasonValue(c.season) === season,
     );
-    const label = SEASON_LABELS[season] || season;
+    const label = formatBookSeasonLabel(
+      season,
+      SEASON_LABELS[season] || season,
+    );
     html += `<div class="creature-group"><h2>${label}</h2><div class="creature-group-content">${group.map(generateCard).join("")}</div></div>`;
   });
 
@@ -2010,6 +3384,7 @@ function renderList(list, hobbyLevelMap, _opts) {
   }
 
   _outputEl.innerHTML = html;
+  if (_outputEl === result) syncZukanBookLayout();
   if (_opts?.updateCounters) _opts.updateCounters(list);
   else updateCounters(list);
 }
@@ -2128,7 +3503,7 @@ function renderFoodItemsWithImages(foodItems = []) {
       return `
         <span class="food-chip">
           <img class="food-chip-img" src="${candidates[0]}" alt="${foodName}" data-fallbacks="${fallbackData}" data-fallback-index="0" loading="eager" onerror="switchIngredientImageSource(this)">
-          <span class="food-chip-text">${foodName}</span>
+          <span class="food-chip-text" style="--food-chip-text-length:${Array.from(foodName).length}">${foodName}</span>
         </span>
       `;
     })
@@ -2136,7 +3511,7 @@ function renderFoodItemsWithImages(foodItems = []) {
 
   return `
     <div class="food-items-wrap">
-      <span class="food-items-label">食材：</span>
+     <span class="food-items-label">食材</span>
       <div class="food-items">${chips}</div>
     </div>
   `;
@@ -2201,11 +3576,6 @@ function getNoteLines(note) {
   }
   if (typeof note === "string" && note.trim()) return [note.trim()];
   return [];
-}
-
-/** hobby配列を「園芸-食材」形式の表示文字列に変換する */
-function formatPage2HobbyLabel(item) {
-  return getPage2HobbyParts(item).join("-");
 }
 
 /** アイテムが指定の hobby 値を含むかどうかを判定する */
@@ -2442,32 +3812,74 @@ function renderPage2List(targetEl, list, gardenLevel, cookingLevel) {
     const cookingWagonMarkup = cookingWagonImage
       ? `<img class="card-place-bg" src="${cookingWagonImage}" alt="" aria-hidden="true" onerror="this.remove()">`
       : "";
+    const primarySeason = getPrimarySeasonValue(item.season ?? "normal");
+    const seasonLabel = formatBookSeasonLabel(
+      primarySeason,
+      primarySeason === "otherevent" && item.eventname
+        ? item.eventname
+        : SEASON_LABELS[primarySeason] || primarySeason,
+    );
+    const bookDetailMetaLines = [];
 
     if (item.seedprice != null) {
-      metaLines.push(`種の値段：${item.seedprice}G`);
+      const line = `種の値段：${item.seedprice}G`;
+      metaLines.push(line);
+      bookDetailMetaLines.push(line);
     }
     if (item.time != null) {
-      metaLines.push(`採取時間：${formatHourToJpTime(item.time)}`);
+      const line = `採取時間：${formatHourToJpTime(item.time)}`;
+      metaLines.push(line);
+      bookDetailMetaLines.push(line);
     }
     if (item.staminaRecovery != null) {
       const staminaStr = String(item.staminaRecovery).replace(
         /^(\d+)\*(\d+)$/,
         "$1×$2",
       );
-      metaLines.push(`スタミナ回復量：${staminaStr}`);
+      const line = `スタミナ回復量：${staminaStr}`;
+      metaLines.push(line);
+      bookDetailMetaLines.push(line);
     }
     if (item.buff != null) {
       const buff =
         typeof item.buff === "string" && item.buff.trim() === ""
           ? "なし"
           : item.buff;
-      metaLines.push(`効果(バフ)：${buff}`);
+      const line = `効果(バフ)：${buff}`;
+      metaLines.push(line);
+      bookDetailMetaLines.push(line);
     }
     const foodItemsMarkup = renderFoodItemsWithImages(item.food);
     const noteLines = getNoteLines(item.note);
-
+    const noteDisplayLines = noteLines.length
+      ? noteLines
+      : isNameOnlyFestivalItem(item)
+        ? []
+        : ["特になし"];
     const hasRarityData =
       Array.isArray(item.rarityData) && item.rarityData.length > 0;
+    const salePrice = isStoreIngredient
+      ? item.price?.sell
+      : hasRarityData
+        ? getRarityPriceLikeFishing(item, 5)
+        : null;
+    const levelLine = [];
+    if (item.level != null && !isNameOnlyFestivalItem(item)) {
+      levelLine.push(`Lv.${item.level}`);
+    }
+    if (salePrice != null && Number.isFinite(Number(salePrice)) && Number(salePrice) > 0) {
+      levelLine.push(
+        `売値：${salePrice}G${isStoreIngredient ? "" : "(★5)"}`,
+      );
+    }
+    const bookMetaLines = [];
+    if (levelLine.length) bookMetaLines.push(levelLine.join("　"));
+    if (isStoreIngredient) {
+      bookDetailMetaLines.push(
+        `買値：${item.price?.buy ?? "データなし"}${item.price?.buy != null ? "G" : ""}`,
+      );
+    }
+
     const backContent = isStoreIngredient
       ? `<div class="note">買値：${item.price?.buy ?? "データなし"}${item.price?.buy != null ? "G" : ""}<br>売値：${item.price?.sell ?? "データなし"}${item.price?.sell != null ? "G" : ""}</div>`
       : hasRarityData
@@ -2491,15 +3903,26 @@ function renderPage2List(targetEl, list, gardenLevel, cookingLevel) {
     return `
         <article class="card card-flip${item.acquired ? "" : " card-not-acquired"}" data-name="${item.name}" role="button" tabindex="0" aria-label="${item.name}の詳細カードを裏返す">
           <div class="card-inner">
-            <div class="card-front ${cardClass}" style="${hobbyStyle}">
-              ${item.img ? `<img class="card-img" src="${item.img}" alt="${item.name}" loading="eager">` : ""}
+            <div class="card-front ${cardClass} card-creature-front" style="${hobbyStyle}">
               <div class="card-header">
-                <span class="card-name">${item.name}</span>
-                <span class="card-category">（${formatPage2HobbyLabel(item)}）${isNameOnlyFestivalItem(item) || item.level == null ? "" : `<span class="card-level">Lv.${item.level}</span>`}</span>
+                <span class="card-name" style="--card-name-length:${Array.from(item.name).length}">${item.name}</span>
+                <span class="card-book-season">${seasonLabel}</span>
               </div>
-              ${isNameOnlyFestivalItem(item) ? '<div class="note">詳細データ未登録</div>' : ""}
-              ${metaLines.length ? `<div class="meta">${metaLines.join("<br>")}</div>` : ""}
-              ${foodItemsMarkup}
+              <div class="card-creature-main">
+                <div class="card-image-frame">
+                  ${item.img ? `<img class="card-img" src="${item.img}" alt="${item.name}" loading="eager">` : ""}
+                </div>
+              </div>
+              <div class="card-book-meta">
+                ${bookMetaLines.map((line) => `<span>${line}</span>`).join("")}
+              </div>
+              <div class="page2-book-details">
+                ${isNameOnlyFestivalItem(item) ? '<div class="note">詳細データ未登録</div>' : ""}
+                ${bookMetaLines.length ? `<div class="meta page2-portrait-level-meta">${bookMetaLines.join("<br>")}</div>` : ""}
+                ${metaLines.length ? `<div class="meta page2-portrait-meta">${metaLines.join("<br>")}</div>` : ""}
+                ${bookDetailMetaLines.length ? `<div class="meta page2-book-detail-meta">${bookDetailMetaLines.join("<br>")}</div>` : ""}
+                ${foodItemsMarkup}
+              </div>
               <div class="card-control-row">
                 <label><input type="checkbox" class="card-acquired-checkbox-p2" data-name="${item.name}" ${item.acquired ? "checked" : ""} /> 獲得</label>
                 ${hasPage2Star5Checkbox(item) ? `<label><input type="checkbox" class="card-star5-checkbox-p2" data-name="${item.name}" ${item.fiveStar ? "checked" : ""} /> ★5</label>` : ""}
@@ -2511,7 +3934,7 @@ function renderPage2List(targetEl, list, gardenLevel, cookingLevel) {
               <div class="rarity-list">
                 ${backContent}
               </div>
-              ${noteLines.length ? `<div class="note">備考：${noteLines.join("<br>")}</div>` : ""}
+              ${noteDisplayLines.length ? `<div class="note">備考：${noteDisplayLines.join("<br>")}</div>` : ""}
             </div>
           </div>
         </article>
@@ -2596,7 +4019,10 @@ function renderPage2List(targetEl, list, gardenLevel, cookingLevel) {
     const group = list.filter(
       (c) => getPrimarySeasonValue(c.season) === season,
     );
-    const label = SEASON_LABELS[season] || season;
+    const label = formatBookSeasonLabel(
+      season,
+      SEASON_LABELS[season] || season,
+    );
     html += renderSeasonGroup(label, group);
   });
 
@@ -2604,7 +4030,10 @@ function renderPage2List(targetEl, list, gardenLevel, cookingLevel) {
     const group = list.filter(
       (c) => getPrimarySeasonValue(c.season) === season,
     );
-    const label = SEASON_LABELS[season] || season;
+    const label = formatBookSeasonLabel(
+      season,
+      SEASON_LABELS[season] || season,
+    );
     html += renderSeasonGroup(label, group);
   });
 
@@ -2718,13 +4147,13 @@ function updatePage2SubFilterOptions() {
     options = [
       { value: "", label: "すべて" },
       { value: "花", label: "花" },
-      { value: "園芸食材", label: "園芸食材" },
+      { value: "園芸食材", label: "食材" },
     ];
   } else if (primary === "料理") {
     options = [
       { value: "", label: "すべて" },
-      { value: "料理のみ", label: "料理のみ" },
-      { value: "料理食材", label: "料理食材" },
+      { value: "料理のみ", label: "料理" },
+      { value: "料理食材", label: "食材" },
     ];
   } else if (primary === "採取・販売") {
     options = [
@@ -2745,21 +4174,6 @@ function updatePage2SubFilterOptions() {
  * キーワードに対して、名前マッチ＋food配列への直接マッチを返す。
  * 例: "トマト" → トマト, トマトソース（foodに"トマト"を含む料理）
  */
-function getIngredientMatchedNames(keyword, items) {
-  const matchedNames = new Set();
-  for (const item of items) {
-    if (item.name.toLowerCase().includes(keyword)) {
-      matchedNames.add(item.name);
-    } else if (
-      Array.isArray(item.food) &&
-      item.food.some((f) => f.toLowerCase().includes(keyword))
-    ) {
-      matchedNames.add(item.name);
-    }
-  }
-  return matchedNames;
-}
-
 // =======================
 // おすすめTop5（ページ2：園芸・料理）
 // =======================
@@ -2934,24 +4348,33 @@ function filterAndRenderPage2() {
   const gardenLevel = Number(userLevelGardenPage2Input.value) || 1;
   const cookingLevel = Number(userLevelCookingPage2Input.value) || 1;
   const season = seasonFilterPage2.value;
-  const keyword = searchInputPage2.value.trim().toLowerCase();
-  const sortKey = sortPage2Select.value;
+  const keyword = normalizeKanaForSearch(searchInputPage2.value.trim());
+  const sortKey = zukanLandscapeQuery.matches
+    ? "default"
+    : sortPage2Select.value;
   const primary = hobbyFilterPage2.value;
   const secondary = hobbyModeFilterPage2.value;
+  const ingredientKeyword =
+    primary === "料理"
+      ? normalizeKanaForSearch(ingredientSearchInputPage2?.value.trim() || "")
+      : "";
+  const isCookingSearch = primary === "料理" && (keyword || ingredientKeyword);
 
   const UGLY_FOOD_NAMES = new Set(["不気味な食べ物", "不気味な飲み物"]);
-  const ingredientMatchedNames = keyword
-    ? getIngredientMatchedNames(keyword, page2Creatures)
-    : null;
   const filtered = page2Creatures.filter((item) => {
     if (!showAcquiredPage2 && item.acquired) return false;
-    if (!showFiveStarPage2 && item.fiveStar) return false;
-    if (!showMasterPage2 && item.master) return false;
-    // マスターOFF時、マスターチェックなし かつ その他イベント or シーズンに属するアイテムは非表示
+    const masterCriterion =
+      item.master ||
+      (!item.master &&
+        (isOtherEvent(item.season) || isRegularSeason(item.season)));
     if (
-      !showMasterPage2 &&
-      !item.master &&
-      (isOtherEvent(item.season) || isRegularSeason(item.season))
+      matchesStarMasterFilter(
+        starMasterFilterModePage2,
+        showFiveStarPage2,
+        showMasterPage2,
+        item.fiveStar,
+        masterCriterion,
+      )
     )
       return false;
     // 不気味な食べ物・飲み物は★5・マスターに無関係のため、それらのtoggleがOFFの時は非表示
@@ -2961,11 +4384,31 @@ function filterAndRenderPage2() {
     )
       return false;
     if (
-      getEffectiveLevelPage2(item, gardenLevel, cookingLevel) <
-      (item.level ?? 1)
+      keyword &&
+      !normalizeKanaForSearch(item.name).includes(keyword)
     )
       return false;
-    if (keyword && !ingredientMatchedNames.has(item.name)) return false;
+    if (isCookingSearch && !isPage2Cooking(item)) return false;
+    if (
+      ingredientKeyword &&
+      !(
+        Array.isArray(item.food) &&
+        item.food
+          .slice(0, 4)
+          .some((ingredient) =>
+            typeof ingredient === "string" &&
+            normalizeKanaForSearch(ingredient).includes(ingredientKeyword),
+          )
+      )
+    )
+      return false;
+    if (
+      !zukanLandscapeQuery.matches &&
+      getEffectiveLevelPage2(item, gardenLevel, cookingLevel) <
+        (item.level ?? 1)
+    ) {
+      return false;
+    }
 
     // シーズン/フェスフィルター（1つのセレクトボックスで一括管理）
     if (season) {
@@ -3009,11 +4452,22 @@ function filterAndRenderPage2() {
       return false;
 
     if (primary === "園芸" && !isPage2Gardening(item)) return false;
-    if (primary === "料理" && !isPage2Cooking(item)) return false;
+    if (
+      primary === "料理" &&
+      !isPage2Cooking(item) &&
+      !(zukanLandscapeQuery.matches && isPage2StoreIngredient(item))
+    )
+      return false;
     if (primary === "採取・販売" && !isPage2StoreIngredient(item)) return false;
 
     if (secondary) {
-      if (getPage2SubType(item) !== secondary) return false;
+      const isCookingBookIngredient =
+        primary === "料理" &&
+        zukanLandscapeQuery.matches &&
+        secondary === "料理食材" &&
+        isPage2StoreIngredient(item);
+      if (getPage2SubType(item) !== secondary && !isCookingBookIngredient)
+        return false;
     }
 
     return true;
@@ -3043,7 +4497,12 @@ function filterAndRenderPage2() {
     });
   }
 
-  renderPage2List(resultPage2, sorted, gardenLevel, cookingLevel);
+  renderPage2List(
+    resultPage2,
+    sorted,
+    zukanLandscapeQuery.matches ? Number.MAX_SAFE_INTEGER : gardenLevel,
+    zukanLandscapeQuery.matches ? Number.MAX_SAFE_INTEGER : cookingLevel,
+  );
   updateCountersPage2(sorted);
   renderPage2RecommendTop5(gardenLevel, cookingLevel);
   updateActiveChips2();
@@ -3097,6 +4556,13 @@ function initPage2() {
     });
     updateToggleButtonsPage2();
   }
+  starMasterModeTogglePage2?.addEventListener("click", () => {
+    starMasterFilterModePage2 =
+      starMasterFilterModePage2 === "or" ? "and" : "or";
+    updateToggleButtonsPage2();
+    saveState();
+    filterAndRenderPage2();
+  });
   seasonFilterPage2.addEventListener("change", () => {
     const isOther = seasonFilterPage2.value === "otherevent";
     if (!isOther) eventnameFilterPage2.value = "";
@@ -3106,7 +4572,13 @@ function initPage2() {
   eventnameFilterPage2.addEventListener("change", filterAndRenderPage2);
   sortPage2Select.addEventListener("change", filterAndRenderPage2);
   searchInputPage2.addEventListener("input", filterAndRenderPage2);
+  ingredientSearchInputPage2?.addEventListener("input", filterAndRenderPage2);
   hobbyFilterPage2.addEventListener("change", () => {
+    switchPortraitFilterBook(
+      getPage2FilterBookKey(hobbyFilterPage2.value),
+      "hobbyFilterPage2",
+    );
+    syncPage2SearchInputs();
     updatePage2SubFilterOptions();
     filterAndRenderPage2();
   });
@@ -3921,7 +5393,10 @@ function initPage3() {
   });
 
   if (catSearchInput) {
-    catSearchInput.addEventListener("input", renderPage3FishList);
+    catSearchInput.addEventListener("input", () => {
+      renderPage3FishList();
+      saveFilterState("animals");
+    });
   }
 
   catResetBtn.addEventListener("click", () => {
@@ -4071,7 +5546,10 @@ function initPageDog() {
   });
 
   if (dogSearchInput) {
-    dogSearchInput.addEventListener("input", renderPageDogList);
+    dogSearchInput.addEventListener("input", () => {
+      renderPageDogList();
+      saveFilterState("animals");
+    });
   }
 
   const resetFilterBtnDog = document.getElementById("resetFilterBtnDog");
@@ -4079,6 +5557,7 @@ function initPageDog() {
     resetFilterBtnDog.addEventListener("click", () => {
       if (dogSearchInput) dogSearchInput.value = "";
       renderPageDogList();
+      saveFilterState("animals");
     });
   }
 
@@ -4310,6 +5789,10 @@ function initAnimalStickyNameBar() {
 ].forEach((el) =>
   el.addEventListener("change", () => {
     if (el === hobbyFilter) {
+     switchPortraitFilterBook(
+       getCreatureFilterBookKey(hobbyFilter.value),
+       "hobbyFilter",
+     );
       updatePlace1Options();
       updatePlace2Options();
       updateFishSubFilterVisibility();
@@ -4334,6 +5817,182 @@ function initAnimalStickyNameBar() {
 );
 eventnameFilter.addEventListener("change", filterCreatures);
 searchInput.addEventListener("input", filterCreatures);
+
+function getBioSearchSuggestionNames() {
+  const isLandscape = zukanLandscapeQuery.matches;
+  const hobby = isLandscape
+    ? getActiveBookHobby()
+    : hobbyFilter?.value || "";
+  if (isLandscape && !hobby) return [];
+  return creatures
+    .filter(
+      (creature) =>
+        creature.hobby !== "海洋清掃" &&
+        (!hobby || creature.hobby === hobby),
+    )
+    .map((creature) => creature.name);
+}
+
+function getPage2SearchSuggestionNames() {
+  const isLandscape = zukanLandscapeQuery.matches;
+  const primary = isLandscape
+    ? getActiveBookHobby()
+    : hobbyFilterPage2?.value || "";
+  return page2Creatures
+    .filter((item) => {
+      if (primary === "園芸") return isPage2Gardening(item);
+      if (primary === "料理") return isPage2Cooking(item);
+      if (primary === "採取・販売") return isPage2StoreIngredient(item);
+      return true;
+    })
+    .map((item) => item.name);
+}
+
+function getCookingIngredientSuggestionNames() {
+  return page2Creatures
+    .filter(isPage2Cooking)
+    .flatMap((item) =>
+      Array.isArray(item.food) ? item.food.slice(0, 4) : [],
+    );
+}
+
+function setupNameSearchSuggestions(input, list, getNames) {
+  if (!input || !list) return;
+
+  let activeIndex = -1;
+  const close = () => {
+    list.hidden = true;
+    while (list.firstChild) list.removeChild(list.firstChild);
+    activeIndex = -1;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  };
+  const setActive = (index) => {
+    const options = Array.from(
+      list.querySelectorAll(".search-suggestion-option"),
+    );
+    if (!options.length) return;
+    activeIndex = (index + options.length) % options.length;
+    options.forEach((option, optionIndex) => {
+      option.setAttribute(
+        "aria-selected",
+        String(optionIndex === activeIndex),
+      );
+    });
+    input.setAttribute("aria-activedescendant", options[activeIndex].id);
+  };
+  const update = () => {
+    const keyword = normalizeKanaForSearch(input.value.trim());
+    const seen = new Set();
+    const names = keyword
+      ? getNames()
+          .filter((name) => {
+            if (typeof name !== "string" || seen.has(name)) return false;
+            seen.add(name);
+            const normalizedName = normalizeKanaForSearch(name);
+            return (
+              normalizedName.includes(keyword) &&
+              normalizedName !== keyword
+            );
+          })
+          .sort((a, b) =>
+            normalizeKanaForSearch(a).localeCompare(
+              normalizeKanaForSearch(b),
+              "ja",
+            ),
+          )
+          .slice(0, 6)
+      : [];
+    close();
+    if (!names.length) return;
+
+    names.forEach((name, index) => {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.id = `${input.id}-suggestion-${index}`;
+      option.className = "search-suggestion-option";
+      option.setAttribute("role", "option");
+      option.setAttribute("aria-selected", "false");
+      option.textContent = name;
+      option.addEventListener("click", () => {
+        input.value = name;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        close();
+        input.focus();
+      });
+      list.appendChild(option);
+    });
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  };
+
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-controls", list.id);
+  input.setAttribute("aria-expanded", "false");
+  input.addEventListener("input", update);
+  input.addEventListener("focus", update);
+  zukanLandscapeQuery.addEventListener("change", update);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      close();
+      return;
+    }
+    if (list.hidden) return;
+    const optionCount = list.querySelectorAll(
+      ".search-suggestion-option",
+    ).length;
+    if (!optionCount) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const nextIndex =
+        event.key === "ArrowDown"
+          ? activeIndex + 1
+          : activeIndex <= 0
+            ? optionCount - 1
+            : activeIndex - 1;
+      setActive(nextIndex);
+    } else if (event.key === "Enter" && activeIndex >= 0) {
+      event.preventDefault();
+      list.querySelector(`#${input.id}-suggestion-${activeIndex}`)?.click();
+    }
+  });
+  document.addEventListener("pointerdown", (event) => {
+    const wrap = input.closest(".search-input-wrap");
+    if (wrap && !wrap.contains(event.target)) close();
+  });
+}
+
+setupNameSearchSuggestions(
+  searchInput,
+  searchSuggestions,
+  getBioSearchSuggestionNames,
+);
+setupNameSearchSuggestions(
+  searchInputPage2,
+  document.getElementById("page2SearchSuggestions"),
+  getPage2SearchSuggestionNames,
+);
+setupNameSearchSuggestions(
+  ingredientSearchInputPage2,
+  document.getElementById("ingredientSearchSuggestionsPage2"),
+  getCookingIngredientSuggestionNames,
+);
+setupNameSearchSuggestions(
+  catSearchInput,
+  document.getElementById("catSearchSuggestions"),
+  () => normalFishCandidates.map((fish) => fish.name),
+);
+setupNameSearchSuggestions(
+  dogSearchInput,
+  document.getElementById("dogSearchSuggestions"),
+  () => normalDogCandidates.map((food) => food.name),
+);
+setupNameSearchSuggestions(
+  searchInputShell,
+  document.getElementById("shellSearchSuggestions"),
+  () => oceanCleaningCreatures.map((creature) => creature.name),
+);
 
 // =======================
 // 初期セットアップ
@@ -5237,11 +6896,12 @@ function initPageTest() {
               for (const place of placesToSearch) {
                 for (const time of timesToSearch) {
                   for (const weather of wIter) {
+                    if (!isWeatherAvailableAtTime(time, weather)) continue;
                     const matching = wFiltered.filter(
                       (c) =>
                         getEffP(c).includes(place) &&
                         (c.times || []).includes(time) &&
-                        (c.weathers || []).includes(weather),
+                        getCreatureWeathersAtTime(c, time).includes(weather),
                     );
                     if (!matching.length) continue;
                     allCombos.push({
@@ -5261,6 +6921,14 @@ function initPageTest() {
               const wLabel = s5SetWeatherDef.required.join("/");
               for (const place of placesToSearch) {
                 for (const time of timesToSearch) {
+                  if (
+                    !canWeatherSetOccurAtTime(
+                      time,
+                      s5SetWeatherDef.required,
+                    )
+                  ) {
+                    continue;
+                  }
                   const matching = wFiltered.filter(
                     (c) =>
                       getEffP(c).includes(place) &&
@@ -5590,11 +7258,12 @@ function initPageTest() {
             for (const place of placesToSearch) {
               for (const time of timesToSearch) {
                 for (const weather of weathersToIterate) {
+                  if (!isWeatherAvailableAtTime(time, weather)) continue;
                   const matching = weatherFiltered.filter(
                     (c) =>
                       getEffectivePlaces(c).includes(place) &&
                       (c.times || []).includes(time) &&
-                      (c.weathers || []).includes(weather),
+                      getCreatureWeathersAtTime(c, time).includes(weather),
                   );
                   if (matching.length === 0) continue;
                   const count = matching.length;
@@ -5619,6 +7288,11 @@ function initPageTest() {
             const weatherLabel = bioSetWeatherDef.required.join("/");
             for (const place of placesToSearch) {
               for (const time of timesToSearch) {
+                if (
+                  !canWeatherSetOccurAtTime(time, bioSetWeatherDef.required)
+                ) {
+                  continue;
+                }
                 const matching = weatherFiltered.filter(
                   (c) =>
                     getEffectivePlaces(c).includes(place) &&
@@ -5653,20 +7327,24 @@ function initPageTest() {
             //   全種が晴れで出る                              → 晴れ
             const requiredWeatherByPlace = new Map();
             for (const place of placesToSearch) {
-              const here = weatherFiltered.filter((c) =>
-                getEffectivePlaces(c).includes(place),
+              const here = weatherFiltered.filter(
+                (c) =>
+                  getEffectivePlaces(c).includes(place) &&
+                  getCreatureWeatherOptions(c).length > 0,
               );
               if (here.length === 0) continue;
               const hasRainbowOnly = here.some((c) => {
-                const w = c.weathers || [];
+                const w = getCreatureWeatherOptions(c);
                 return (
                   w.includes("虹") &&
                   !w.includes("晴れ") &&
                   !w.includes("雨(雪)")
                 );
               });
-              const hasNonSunny = here.some(
-                (c) => !(c.weathers || []).includes("晴れ"),
+              const hasNonSunny = here.some((c) =>
+                getCreatureWeatherOptions(c).some(
+                  (weather) => weather !== "晴れ",
+                ),
               );
               requiredWeatherByPlace.set(
                 place,
@@ -6045,11 +7723,12 @@ function initPageTest() {
               for (const place of placesToSearch) {
                 for (const time of timesToSearch) {
                   for (const weather of wIter) {
+                    if (!isWeatherAvailableAtTime(time, weather)) continue;
                     const matching = catWeatherFiltered.filter(
                       (c) =>
                         getEffPCat(c).includes(place) &&
                         (c.times || []).includes(time) &&
-                        (c.weathers || []).includes(weather),
+                        getCreatureWeathersAtTime(c, time).includes(weather),
                     );
                     if (!matching.length) continue;
                     const favCount = matching.filter((c) =>
@@ -6070,6 +7749,14 @@ function initPageTest() {
               const weatherLabel = catSetWeatherDef.required.join("/");
               for (const place of placesToSearch) {
                 for (const time of timesToSearch) {
+                  if (
+                    !canWeatherSetOccurAtTime(
+                      time,
+                      catSetWeatherDef.required,
+                    )
+                  ) {
+                    continue;
+                  }
                   const matching = catWeatherFiltered.filter(
                     (c) =>
                       getEffPCat(c).includes(place) &&
@@ -6272,6 +7959,9 @@ function populateLevelSelect(selectEl, dataArray) {
  * 3. 各ページを初期化してレンダリングを実行
  */
 function init() {
+  setupZukanBook();
+  setupBookCatalogPagers();
+
   // 各趣味の最大レベルをデータから読み取り、プルダウン選択肢を動的に生成する
   populateLevelSelect(bioLevelFishInput, fishingCreatures);
   populateLevelSelect(bioLevelInsectInput, insectCreatures);
@@ -6281,9 +7971,10 @@ function init() {
   populateLevelSelect(userLevelCookingPage2Input, cookingCreatures);
 
   loadState();
-  saveState(); // 移行後は新キーを確実に更新
+  saveState(); // 旧ローカル保存キーから復元した状態を新キーへ保存
   updateToggleButtons();
   updateToggleButtonsPage2();
+  updateToggleButtonsShell();
   normalizeBirdRarityData();
 
   // hobby / time / weather
@@ -6347,7 +8038,6 @@ function init() {
         timeFilterShell.appendChild(opt);
       });
   }
-
   // シーズンとフェスの出現する values を収集
   const seasons = new Set(creatures.map((c) => c.season || "normal"));
   const page2Seasons = new Set(
@@ -6482,24 +8172,7 @@ function init() {
 
   updatePlace1Options();
   updatePlace2Options();
-  const hadSavedState = loadFilterState();
-
-  // 保存済み状態がない場合のみデフォルトシーズンを適用
-  if (!hadSavedState) {
-    if (sortedFestivals.includes("primitivefes")) {
-      seasonFilter.value = "primitivefes";
-      eventnameFilter.style.visibility = "hidden";
-      seasonFilterPage2.value = "primitivefes";
-    } else if (sortedFestivals.includes("blockfes")) {
-      seasonFilter.value = "blockfes";
-      eventnameFilter.style.visibility = "hidden";
-      seasonFilterPage2.value = "blockfes";
-    } else if (sortedRegularSeasons.includes("normal")) {
-      seasonFilter.value = "normal";
-      eventnameFilter.style.visibility = "hidden";
-      seasonFilterPage2.value = "normal";
-    }
-  }
+  loadFilterState();
 
   filterCreatures();
   initPage2();
@@ -6606,6 +8279,7 @@ function init() {
       }
     }
 
+    rebuildCatPlace2Options = buildCatPlace2Options;
     buildCatPlace2Options(catPlace1Filter.value);
 
     // 時間
@@ -6631,22 +8305,11 @@ function init() {
 
     // 天候（固定選択肢のためHTML側に定義済み。動的構築不要）
 
-    // 保存済みのにゃんこフィルター値を復元（動的オプション構築後に実施）
-    const savedCatFilters = (() => {
-      try {
-        return JSON.parse(localStorage.getItem(FILTER_STORAGE_KEY)) || {};
-      } catch {
-        return {};
-      }
-    })();
-    if (savedCatFilters.catPlace1Filter != null) {
-      catPlace1Filter.value = savedCatFilters.catPlace1Filter;
-      buildCatPlace2Options(catPlace1Filter.value);
-    }
-    if (savedCatFilters.catPlace2Filter != null)
-      catPlace2Filter.value = savedCatFilters.catPlace2Filter;
-    if (savedCatFilters.catTimeFilter != null)
-      catTimeFilter.value = savedCatFilters.catTimeFilter;
+    catFilterOptionsReady = true;
+    applyAnimalFilterState({
+      ...getDefaultFilterState("animals"),
+      ...(getSavedFilterStateForBook("animals") || {}),
+    });
 
     // イベントリスナー
     catPlace1Filter.addEventListener("change", () => {
@@ -6656,7 +8319,7 @@ function init() {
     });
     [catPlace2Filter, catTimeFilter, catWeatherFilter].forEach((el) => {
       el.addEventListener("change", renderPage3FishList);
-      el.addEventListener("change", saveFilterState);
+      el.addEventListener("change", () => saveFilterState());
     });
   }
 
@@ -6688,7 +8351,6 @@ function init() {
     bioLevelFishInput,
     bioLevelInsectInput,
     bioLevelBirdInput,
-    sortBioSelect,
     seasonFilter,
     eventnameFilter,
     timeFilter,
@@ -6703,10 +8365,14 @@ function init() {
     eventnameFilterPage2,
     sortPage2,
     fishSubFilter,
-  ].forEach((el) => el?.addEventListener("change", saveFilterState));
-  sortBioSelect?.addEventListener("change", filterCreatures);
-  searchInput?.addEventListener("input", saveFilterState);
-  searchInputPage2?.addEventListener("input", saveFilterState);
+  ].forEach((el) =>
+    el?.addEventListener("change", () => saveFilterState()),
+  );
+  searchInput?.addEventListener("input", () => saveFilterState());
+  searchInputPage2?.addEventListener("input", () => saveFilterState());
+  ingredientSearchInputPage2?.addEventListener("input", () =>
+    saveFilterState(),
+  );
 
   // 検索リセットボタン
   resetFilterBtn?.addEventListener("click", resetFiltersPage1);
@@ -6718,7 +8384,7 @@ function init() {
     weatherFilterShell,
     sortShellSelect,
   ].forEach((el) => {
-    el?.addEventListener("change", saveFilterState);
+    el?.addEventListener("change", () => saveFilterState());
     el?.addEventListener("change", filterShell);
   });
   searchInputShell?.addEventListener("input", () => {
@@ -6746,6 +8412,13 @@ function init() {
   masterToggleShell?.addEventListener("click", () => {
     showMasterShell = !showMasterShell;
     if (showMasterShell && !showAcquiredShell) showAcquiredShell = true;
+    updateToggleButtonsShell();
+    saveState();
+    filterShell();
+  });
+  starMasterModeToggleShell?.addEventListener("click", () => {
+    starMasterFilterModeShell =
+      starMasterFilterModeShell === "or" ? "and" : "or";
     updateToggleButtonsShell();
     saveState();
     filterShell();
@@ -6919,309 +8592,5 @@ function init() {
   );
 })();
 
-// =======================
-// URLハッシュ経由の自動インポート（ブックマークレット連携）
-// =======================
-
-/**
- * ページ読み込み時に URL ハッシュ（#import=...）が付いていれば
- * Base64 デコードして localStorage に自動インポートする。
- * インポート後はハッシュを消してページをリロードする。
- */
-(function checkHashImport() {
-  var hash = window.location.hash;
-  if (!hash.startsWith("#import=")) return;
-
-  // ハッシュをすぐにURLから消す
-  history.replaceState(
-    null,
-    "",
-    window.location.pathname + window.location.search,
-  );
-
-  var encoded = hash.slice("#import=".length);
-  var parsed;
-  try {
-    parsed = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-  } catch (e) {
-    console.warn("インポートデータのデコードに失敗しました", e);
-    return;
-  }
-
-  // 旧形式（.state/.page3）または全キーダンプどちらも対応
-  var stateRaw =
-    parsed["heartpia-state-v2"] ||
-    parsed["heartpia-state"] ||
-    parsed.state ||
-    null;
-  var page3Raw = parsed["heartpia-page3-cat-state-v1"] || parsed.page3 || null;
-
-  // 全キーダンプの場合、creatures配列を持つ値を探してstateとして使う
-  if (!stateRaw) {
-    var keys = Object.keys(parsed);
-    for (var ki = 0; ki < keys.length; ki++) {
-      var val = parsed[keys[ki]];
-      if (typeof val === "string") {
-        try {
-          var tmp = JSON.parse(val);
-          if (tmp && Array.isArray(tmp.creatures) && tmp.creatures.length > 0) {
-            stateRaw = val;
-            break;
-          }
-        } catch (e) {
-          /* skip */
-        }
-      }
-    }
-  }
-  if (!page3Raw) {
-    var keys2 = Object.keys(parsed);
-    for (var ki2 = 0; ki2 < keys2.length; ki2++) {
-      var val2 = parsed[keys2[ki2]];
-      if (typeof val2 === "string") {
-        try {
-          var tmp2 = JSON.parse(val2);
-          if (
-            tmp2 &&
-            Array.isArray(tmp2.catStates) &&
-            tmp2.catStates.length > 0
-          ) {
-            page3Raw = val2;
-            break;
-          }
-        } catch (e) {
-          /* skip */
-        }
-      }
-    }
-  }
-
-  var summaryLines = [];
-  var hasAnything = false;
-
-  if (stateRaw) {
-    try {
-      var stateObj = JSON.parse(stateRaw);
-      var ca = (stateObj.creatures || []).filter(function (c) {
-        return c.acquired;
-      }).length;
-      var cs = (stateObj.creatures || []).filter(function (c) {
-        return c.fiveStar;
-      }).length;
-      var pa = (stateObj.page2 || []).filter(function (c) {
-        return c.acquired;
-      }).length;
-      var ps = (stateObj.page2 || []).filter(function (c) {
-        return c.fiveStar;
-      }).length;
-      if (ca > 0 || cs > 0) {
-        summaryLines.push("生物図鑑：獲得 " + ca + " 件・★5 " + cs + " 件");
-        hasAnything = true;
-      }
-      if (pa > 0 || ps > 0) {
-        summaryLines.push("園芸・料理：獲得 " + pa + " 件・★5 " + ps + " 件");
-        hasAnything = true;
-      }
-    } catch (e) {
-      /* skip */
-    }
-  }
-
-  if (page3Raw) {
-    try {
-      var p3 = JSON.parse(page3Raw);
-      var cwd = (p3.catStates || []).filter(function (c, i) {
-        var def = "猫" + (i + 1);
-        return (
-          (typeof c.name === "string" &&
-            c.name.trim() &&
-            c.name.trim() !== def) ||
-          (Array.isArray(c.favoriteFishNames) &&
-            c.favoriteFishNames.length > 0) ||
-          (Array.isArray(c.excludedFishNames) && c.excludedFishNames.length > 0)
-        );
-      }).length;
-      if (cwd > 0) {
-        summaryLines.push("にゃんこ：" + cwd + " 匹分の名前・好物データ");
-        hasAnything = true;
-      }
-    } catch (e) {
-      /* skip */
-    }
-  }
-
-  if (!hasAnything) {
-    alert("旧サイトに引き継ぎ対象のデータが見つかりませんでした。");
-    return;
-  }
-
-  var confirmMsg =
-    "以下のデータを引き継ぎますか？\n（現在のデータは上書きされます）\n\n" +
-    summaryLines.join("\n");
-  if (!window.confirm(confirmMsg)) return;
-
-  if (stateRaw) localStorage.setItem("heartpia-state-v2", stateRaw);
-  if (page3Raw) localStorage.setItem("heartpia-page3-cat-state-v1", page3Raw);
-
-  alert("引き継ぎ完了！ページを再読み込みします。");
-  location.reload();
-})();
-
-// =======================
-// 旧サイトからのデータ引き継ぎ（手動貼り付け）
-// =======================
-
-/**
- * 旧サイトのコンソールスニペットで出力したJSONテキストを
- * テキストエリアに貼り付けてインポートする機能を初期化する。
- * 引き継ぎ内容の件数を確認ダイアログで提示してから上書きする。
- */
-(function setupImportFromOldSite() {
-  const btn = document.getElementById("importFromOldSiteBtn");
-  const statusEl = document.getElementById("importStatus");
-  const textarea = document.getElementById("importDataInput");
-  const copyBtn = document.getElementById("copySnippetBtn");
-  const snippetEl = document.getElementById("exportSnippet");
-
-  // ── スニペットのコピーボタン ──
-  if (copyBtn && snippetEl) {
-    copyBtn.addEventListener("click", function () {
-      navigator.clipboard
-        .writeText(snippetEl.textContent)
-        .then(function () {
-          copyBtn.textContent = "コピー完了！";
-          setTimeout(function () {
-            copyBtn.textContent = "コピー";
-          }, 2000);
-        })
-        .catch(function () {
-          // clipboard API が使えない場合はフォールバック
-          var range = document.createRange();
-          range.selectNodeContents(snippetEl);
-          var sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-          copyBtn.textContent = "コピー完了！";
-          setTimeout(function () {
-            copyBtn.textContent = "コピー";
-          }, 2000);
-        });
-    });
-  }
-
-  if (!btn || !statusEl || !textarea) return;
-
-  btn.addEventListener("click", function () {
-    var raw = textarea.value.trim();
-    if (!raw) {
-      statusEl.textContent = "テキストが入力されていません。";
-      return;
-    }
-
-    var parsed;
-    try {
-      parsed = JSON.parse(raw);
-    } catch (e) {
-      statusEl.textContent =
-        "テキストの形式が正しくありません。コンソールのコードを実行して表示されたテキストをそのまま貼り付けてください。";
-      return;
-    }
-
-    var stateRaw = parsed.state || null;
-    var page3Raw = parsed.page3 || null;
-
-    // ── 引き継ぎ内容のサマリーを生成 ──
-    var summaryLines = [];
-    var hasAnything = false;
-
-    if (stateRaw) {
-      try {
-        var stateObj = JSON.parse(stateRaw);
-        var creatureAcquired = (stateObj.creatures || []).filter(function (c) {
-          return c.acquired;
-        }).length;
-        var creatureStar5 = (stateObj.creatures || []).filter(function (c) {
-          return c.fiveStar;
-        }).length;
-        var page2Acquired = (stateObj.page2 || []).filter(function (c) {
-          return c.acquired;
-        }).length;
-        var page2Star5 = (stateObj.page2 || []).filter(function (c) {
-          return c.fiveStar;
-        }).length;
-        if (creatureAcquired > 0 || creatureStar5 > 0) {
-          summaryLines.push(
-            "生物図鑑：獲得 " +
-              creatureAcquired +
-              " 件・★5 " +
-              creatureStar5 +
-              " 件",
-          );
-          hasAnything = true;
-        }
-        if (page2Acquired > 0 || page2Star5 > 0) {
-          summaryLines.push(
-            "園芸・料理：獲得 " +
-              page2Acquired +
-              " 件・★5 " +
-              page2Star5 +
-              " 件",
-          );
-          hasAnything = true;
-        }
-      } catch (e) {
-        /* skip */
-      }
-    }
-
-    if (page3Raw) {
-      try {
-        var page3Obj = JSON.parse(page3Raw);
-        var catsWithData = (page3Obj.catStates || []).filter(function (c, i) {
-          var defaultName = "猫" + (i + 1);
-          return (
-            (typeof c.name === "string" &&
-              c.name.trim() !== "" &&
-              c.name.trim() !== defaultName) ||
-            (Array.isArray(c.favoriteFishNames) &&
-              c.favoriteFishNames.length > 0) ||
-            (Array.isArray(c.excludedFishNames) &&
-              c.excludedFishNames.length > 0)
-          );
-        });
-        if (catsWithData.length > 0) {
-          summaryLines.push(
-            "にゃんこ：" + catsWithData.length + " 匹分の名前・好物データ",
-          );
-          hasAnything = true;
-        }
-      } catch (e) {
-        /* skip */
-      }
-    }
-
-    if (!hasAnything) {
-      statusEl.textContent = "引き継ぎ対象のデータが見つかりませんでした。";
-      return;
-    }
-
-    var confirmMsg =
-      "以下のデータを引き継ぎますか？\n（現在のデータは上書きされます）\n\n" +
-      summaryLines.join("\n");
-
-    if (!window.confirm(confirmMsg)) {
-      statusEl.textContent = "キャンセルしました。";
-      return;
-    }
-
-    if (stateRaw) localStorage.setItem("heartpia-state-v2", stateRaw);
-    if (page3Raw) localStorage.setItem("heartpia-page3-cat-state-v1", page3Raw);
-
-    statusEl.textContent = "引き継ぎ完了！ページを再読み込みします…";
-    setTimeout(function () {
-      location.reload();
-    }, 1200);
-  });
-})();
 
 init();
