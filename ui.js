@@ -116,10 +116,8 @@ let activeNavRow = 1;
 let activeNavPageId = "page-zukan";
 let activeBookId = null;
 const landscapeBookQuery = window.matchMedia("(orientation: landscape)");
-const touchInputQuery = window.matchMedia(
-  "(hover: none) and (pointer: coarse)",
-);
-let fullscreenRequestPending = false;
+let fullscreenToggleButton;
+let fullscreenTransitionPending = false;
 let fullscreenHint;
 let fullscreenHintTimer;
 const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set(["page-cat", "page-test"]);
@@ -150,85 +148,70 @@ function showFullscreenHint(message) {
   }, 6000);
 }
 
-function finishLandscapeFullscreen() {
-  if (!document.fullscreenElement) return;
-  fullscreenRequestPending = false;
-  document.removeEventListener(
-    "pointerup",
-    requestLandscapeFullscreen,
-    true,
-  );
-  if (fullscreenHint) fullscreenHint.hidden = true;
-  window.clearTimeout(fullscreenHintTimer);
+function canToggleFullscreen() {
+  return document.fullscreenElement
+    ? typeof document.exitFullscreen === "function"
+    : Boolean(
+        document.fullscreenEnabled &&
+          typeof document.documentElement.requestFullscreen === "function",
+      );
 }
 
-function requestLandscapeFullscreen() {
-  if (
-    !touchInputQuery.matches ||
-    !landscapeBookQuery.matches ||
-    document.fullscreenElement ||
-    fullscreenRequestPending
-  ) {
-    return;
-  }
+function syncFullscreenToggle() {
+  if (!fullscreenToggleButton) return;
+  const isFullscreen = Boolean(document.fullscreenElement);
+  const supported = canToggleFullscreen();
+  fullscreenToggleButton.textContent = isFullscreen
+    ? "ウィンドウ"
+    : supported
+      ? "全画面"
+      : "全画面非対応";
+  fullscreenToggleButton.setAttribute(
+    "aria-label",
+    isFullscreen
+      ? "ウィンドウ表示に戻す"
+      : supported
+        ? "全画面表示に切り替える"
+        : "このブラウザーでは全画面表示に対応していません",
+  );
+  fullscreenToggleButton.setAttribute("aria-pressed", String(isFullscreen));
+  fullscreenToggleButton.title = isFullscreen
+    ? "ウィンドウ表示に戻す"
+    : supported
+      ? "全画面表示に切り替える"
+      : "iPhone/iPadではホーム画面に追加して起動してください。";
+  fullscreenToggleButton.disabled = fullscreenTransitionPending;
+}
 
-  const isStandalone =
-    navigator.standalone === true ||
-    window.matchMedia("(display-mode: standalone)").matches;
-  if (isStandalone) {
-    document.removeEventListener(
-      "pointerup",
-      requestLandscapeFullscreen,
-      true,
-    );
-    return;
-  }
-
-  const fullscreenTarget = document.documentElement;
-  if (
-    !document.fullscreenEnabled ||
-    typeof fullscreenTarget.requestFullscreen !== "function"
-  ) {
-    document.removeEventListener(
-      "pointerup",
-      requestLandscapeFullscreen,
-      true,
-    );
+async function toggleFullscreen() {
+  if (fullscreenTransitionPending) return;
+  if (!canToggleFullscreen()) {
     showFullscreenHint(
       "このブラウザーでは全画面表示に対応していません。iPhone/iPadではホーム画面に追加して起動してください。",
     );
     return;
   }
 
-  fullscreenRequestPending = true;
+  fullscreenTransitionPending = true;
+  syncFullscreenToggle();
   try {
-    const request = fullscreenTarget.requestFullscreen({
-      navigationUI: "hide",
-    });
-    request?.then(() => {
-      finishLandscapeFullscreen();
-    }).catch((error) => {
-      fullscreenRequestPending = false;
-      console.error("Heartpia could not enter fullscreen mode.", error);
-      showFullscreenHint(
-        "全画面表示に切り替えられませんでした。もう一度画面をタップしてください。",
-      );
-    });
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+    } else {
+      await document.documentElement.requestFullscreen({
+        navigationUI: "hide",
+      });
+    }
   } catch (error) {
-    fullscreenRequestPending = false;
-    console.error("Heartpia could not enter fullscreen mode.", error);
-    showFullscreenHint(
-      "全画面表示に切り替えられませんでした。もう一度画面をタップしてください。",
-    );
+    console.error("Heartpia could not toggle fullscreen mode.", error);
+    showFullscreenHint("全画面表示を切り替えられませんでした。");
+  } finally {
+    fullscreenTransitionPending = false;
+    syncFullscreenToggle();
   }
 }
 
-document.addEventListener(
-  "pointerup",
-  requestLandscapeFullscreen,
-  true,
-);
-document.addEventListener("fullscreenchange", finishLandscapeFullscreen);
+document.addEventListener("fullscreenchange", syncFullscreenToggle);
 
 const BOOK_CONTROL_GROUPS = {
   fish: [
@@ -509,6 +492,12 @@ function buildBookShelf() {
   });
   books.append(coreBooks, additionalBooks);
   bookShelfHome.appendChild(books);
+  fullscreenToggleButton = document.createElement("button");
+  fullscreenToggleButton.className = "book-shelf-display-toggle";
+  fullscreenToggleButton.type = "button";
+  fullscreenToggleButton.addEventListener("click", toggleFullscreen);
+  bookShelfHome.appendChild(fullscreenToggleButton);
+  syncFullscreenToggle();
   shelf.appendChild(bookShelfHome);
 
   bookShelfDetail = document.createElement("section");

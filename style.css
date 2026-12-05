@@ -3695,6 +3695,33 @@ button.is-pressed,
     text-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
   }
 
+  .book-shelf-display-toggle {
+    flex: 0 0 auto;
+    align-self: flex-end;
+    min-height: 36px;
+    padding: 5px 12px;
+    border: 1px solid rgba(232, 204, 151, 0.45);
+    border-radius: 6px;
+    color: #f0e3c9;
+    background: rgba(15, 9, 5, 0.65);
+    font-size: clamp(12px, calc(0.6vw + 7px), 16px);
+    cursor: pointer;
+  }
+
+  .book-shelf-display-toggle:hover:not(:disabled) {
+    background: rgba(91, 79, 61, 0.98);
+  }
+
+  .book-shelf-display-toggle:focus-visible {
+    outline: 2px solid #e8cc97;
+    outline-offset: 2px;
+  }
+
+  .book-shelf-display-toggle:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
   .book-shelf-books {
     display: grid;
     flex: 1 1 auto;
