@@ -116,6 +116,12 @@ let activeNavRow = 1;
 let activeNavPageId = "page-zukan";
 let activeBookId = null;
 const landscapeBookQuery = window.matchMedia("(orientation: landscape)");
+const touchInputQuery = window.matchMedia(
+  "(hover: none) and (pointer: coarse)",
+);
+let fullscreenRequestPending = false;
+let fullscreenHint;
+let fullscreenHintTimer;
 const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set(["page-cat", "page-test"]);
 const LANDSCAPE_ONLY_DISABLED_BOOK_KEYS = new Set([
   "animals",
@@ -127,6 +133,102 @@ let bookShelfDetail;
 let bookShelfHeader;
 let bookShelfControls;
 let bookShelfDetailTitle;
+
+function showFullscreenHint(message) {
+  if (!fullscreenHint) {
+    fullscreenHint = document.createElement("div");
+    fullscreenHint.className = "landscape-fullscreen-hint";
+    fullscreenHint.setAttribute("role", "status");
+    fullscreenHint.setAttribute("aria-live", "polite");
+    document.body.append(fullscreenHint);
+  }
+  fullscreenHint.textContent = message;
+  fullscreenHint.hidden = false;
+  window.clearTimeout(fullscreenHintTimer);
+  fullscreenHintTimer = window.setTimeout(() => {
+    fullscreenHint.hidden = true;
+  }, 6000);
+}
+
+function finishLandscapeFullscreen() {
+  if (!document.fullscreenElement) return;
+  fullscreenRequestPending = false;
+  document.removeEventListener(
+    "pointerup",
+    requestLandscapeFullscreen,
+    true,
+  );
+  if (fullscreenHint) fullscreenHint.hidden = true;
+  window.clearTimeout(fullscreenHintTimer);
+}
+
+function requestLandscapeFullscreen() {
+  if (
+    !touchInputQuery.matches ||
+    !landscapeBookQuery.matches ||
+    document.fullscreenElement ||
+    fullscreenRequestPending
+  ) {
+    return;
+  }
+
+  const isStandalone =
+    navigator.standalone === true ||
+    window.matchMedia("(display-mode: standalone)").matches;
+  if (isStandalone) {
+    document.removeEventListener(
+      "pointerup",
+      requestLandscapeFullscreen,
+      true,
+    );
+    return;
+  }
+
+  const fullscreenTarget = document.documentElement;
+  if (
+    !document.fullscreenEnabled ||
+    typeof fullscreenTarget.requestFullscreen !== "function"
+  ) {
+    document.removeEventListener(
+      "pointerup",
+      requestLandscapeFullscreen,
+      true,
+    );
+    showFullscreenHint(
+      "このブラウザーでは全画面表示に対応していません。iPhone/iPadではホーム画面に追加して起動してください。",
+    );
+    return;
+  }
+
+  fullscreenRequestPending = true;
+  try {
+    const request = fullscreenTarget.requestFullscreen({
+      navigationUI: "hide",
+    });
+    request?.then(() => {
+      finishLandscapeFullscreen();
+    }).catch((error) => {
+      fullscreenRequestPending = false;
+      console.error("Heartpia could not enter fullscreen mode.", error);
+      showFullscreenHint(
+        "全画面表示に切り替えられませんでした。もう一度画面をタップしてください。",
+      );
+    });
+  } catch (error) {
+    fullscreenRequestPending = false;
+    console.error("Heartpia could not enter fullscreen mode.", error);
+    showFullscreenHint(
+      "全画面表示に切り替えられませんでした。もう一度画面をタップしてください。",
+    );
+  }
+}
+
+document.addEventListener(
+  "pointerup",
+  requestLandscapeFullscreen,
+  true,
+);
+document.addEventListener("fullscreenchange", finishLandscapeFullscreen);
 
 const BOOK_CONTROL_GROUPS = {
   fish: [

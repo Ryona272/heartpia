@@ -6529,3 +6529,27 @@ button.is-pressed,
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+.landscape-fullscreen-hint {
+  position: fixed;
+  z-index: 9999;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 10px 14px;
+  border: 1px solid rgba(195, 170, 130, 0.6);
+  border-radius: 10px;
+  color: #f0e3c9;
+  background: rgba(31, 25, 18, 0.94);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+  pointer-events: none;
+}
+
+.landscape-fullscreen-hint[hidden] {
+  display: none;
+}
