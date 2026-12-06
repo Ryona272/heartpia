@@ -21,6 +21,7 @@ const exportSnippet = `
 ;__export__ = {
   creatures: typeof creatures !== 'undefined' ? creatures : [],
   page2Creatures: typeof page2Creatures !== 'undefined' ? page2Creatures : [],
+  wildAnimalData: typeof wildAnimalData !== 'undefined' ? wildAnimalData : [],
 };
 `;
 const sandbox = {
@@ -40,8 +41,9 @@ try {
 
 const { creatures: allCreatures, page2Creatures: allPage2 } =
   sandbox.__export__;
+const allWildAnimals = sandbox.__export__.wildAnimalData;
 
-if (!allCreatures.length && !allPage2.length) {
+if (!allCreatures.length && !allPage2.length && !allWildAnimals.length) {
   console.error(
     "データを取得できませんでした。data.js の構造を確認してください。",
   );
@@ -63,6 +65,7 @@ function check(name, imgPath) {
 
 allCreatures.forEach((c) => check(c.name, c.img));
 allPage2.forEach((item) => check(item.name, item.img));
+allWildAnimals.forEach((item) => check(item.name, item.img));
 
 console.log("=== 画像ファイルが見つからないアイテム ===");
 if (missing.length === 0) {
@@ -76,7 +79,7 @@ console.log(`\n一致: ${ok.length} 件 / 不一致: ${missing.length} 件`);
 
 // img_list.txt に存在するが data.js で使われていない画像
 const usedPaths = new Set();
-[...allCreatures, ...allPage2].forEach((c) => {
+[...allCreatures, ...allPage2, ...allWildAnimals].forEach((c) => {
   if (c.img) usedPaths.add(c.img.replace(/^img\//, "").replace(/\.png$/, ""));
 });
 const unusedImgs = [...imgSet].filter((p) => !usedPaths.has(p));
