@@ -8561,12 +8561,12 @@ const dogFoodList = [
 
 // =======================
 // 野生動物データ（動物名・画像・生息地域・固定の好物・好きな天気）
-// 好物は { name, img } の形式。確認用画像は img/animal-new2/ フォルダに置く。
+// 好物は { name, img } の形式。動物画像は img/animal/ フォルダに置く。
 // =======================
 const wildAnimalData = [
   {
     name: "パンダ",
-    img: "img/animal-new2/パンダ_new2.png",
+    img: "img/animal/パンダ.png",
     habitatCategory: "森林",
     habitatDetail: "ジャンプステージ",
     favorites: [
@@ -8579,7 +8579,7 @@ const wildAnimalData = [
   },
   {
     name: "カピバラ",
-    img: "img/animal-new2/カピバラ_new2.png",
+    img: "img/animal/カピバラ.png",
     habitatCategory: "温泉山",
     habitatDetail: "遺跡",
     favorites: [
@@ -8592,7 +8592,7 @@ const wildAnimalData = [
   },
   {
     name: "ウサギ",
-    img: "img/animal-new2/ウサギ_new2.png",
+    img: "img/animal/ウサギ.png",
     habitatCategory: "郊外",
     habitatDetail: "", //★要調べ:生息地域の詳細
     favorites: [
@@ -8605,7 +8605,7 @@ const wildAnimalData = [
   },
   {
     name: "キツネ",
-    img: "img/animal-new2/キツネ_new2.png",
+    img: "img/animal/キツネ.png",
     habitatCategory: "花畑",
     habitatDetail: "風車の花畑",
     favorites: [
@@ -8618,7 +8618,7 @@ const wildAnimalData = [
   },
   {
     name: "ラッコ",
-    img: "img/animal-new2/ラッコ_new2.png",
+    img: "img/animal/ラッコ.png",
     habitatCategory: "漁村",
     habitatDetail: "漁村広場",
     favorites: [
@@ -8631,7 +8631,7 @@ const wildAnimalData = [
   },
   {
     name: "テン",
-    img: "img/animal-new2/テン_new2.png",
+    img: "img/animal/テン.png",
     habitatCategory: "ホーム",
     habitatDetail: "", //★要調べ:生息地域の詳細
     favorites: [
@@ -8644,7 +8644,7 @@ const wildAnimalData = [
   },
   {
     name: "ニホンジカ",
-    img: "img/animal-new2/ニホンジカ_new2.png",
+    img: "img/animal/ニホンジカ.png",
     habitatCategory: "森林",
     habitatDetail: "コジカ塔",
     favorites: [
@@ -8657,7 +8657,7 @@ const wildAnimalData = [
   },
   {
     name: "アルパカ",
-    img: "img/animal-new2/アルパカ_new2.png",
+    img: "img/animal/アルパカ.png",
     habitatCategory: "花畑",
     habitatDetail: "パープルビーチ",
     favorites: [
@@ -8670,7 +8670,7 @@ const wildAnimalData = [
   },
   {
     name: "ペンギン",
-    img: "img/animal-new2/ペンギン_new2.png",
+    img: "img/animal/ペンギン.png",
     habitatCategory: "温泉山",
     habitatDetail: "温泉",
     favorites: [
@@ -8684,7 +8684,7 @@ const wildAnimalData = [
   },
   {
     name: "MALTESE",
-    img: "img/animal-new2/MALTESE_new2.png",
+    img: "img/animal/MALTESE.png",
     habitatCategory: "森林",
     habitatDetail: "森の島",
     favorites: [
@@ -8698,7 +8698,7 @@ const wildAnimalData = [
   },
   {
     name: "イルカ",
-    img: "img/animal-new2/イルカ_new2.png",
+    img: "img/animal/イルカ.png",
     habitatCategory: "ホエールフォール峡谷",
     habitatDetail: "",
     favorites: [
