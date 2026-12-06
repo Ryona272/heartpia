@@ -2692,8 +2692,7 @@ const birdCreatures = [
     star5Weathers: ["虹"],
     star5Times: ["12-18"],
     note: [
-      "「巣ごもり」追加段階でのみ出現",
-      "※追加段階ではマクジャク,シロクジャク,クロクジャクからランダムに1種が出現",
+      "「巣ごもり」追加段階でマクジャク,シロクジャク,クロクジャクからランダムで1種出現",
     ],
     //晴れと雨,12-18,巣ごもり：一匹も現れず
   },
@@ -2815,8 +2814,7 @@ const birdCreatures = [
     star5Weathers: ["虹"],
     star5Times: ["12-18"],
     note: [
-      "「巣ごもり」追加段階でのみ出現",
-      "※追加段階ではマクジャク,シロクジャク,クロクジャクからランダムに1種が出現",
+      "「巣ごもり」追加段階でマクジャク,シロクジャク,クロクジャクからランダムで1種出現",
     ],
   },
   {
@@ -2911,8 +2909,7 @@ const birdCreatures = [
     star5Weathers: [], //★要調べ
     star5Times: [], //★要調べ,昼夜出ず
     note: [
-      "「巣ごもり」追加段階でのみ出現",
-      "※追加段階ではマクジャク,シロクジャク,クロクジャクからランダムに1種が出現",
+      "「巣ごもり」追加段階でマクジャク,シロクジャク,クロクジャクからランダムで1種出現",
     ],
   },
   {
@@ -8563,13 +8560,15 @@ const dogFoodList = [
 ];
 
 // =======================
-// 野生動物データ（動物名・画像・固定の好物・好きな天気）
-// 好物は { name, img } の形式。画像は img/animal/ フォルダに追加する。
+// 野生動物データ（動物名・画像・生息地域・固定の好物・好きな天気）
+// 好物は { name, img } の形式。確認用画像は img/animal-new2/ フォルダに置く。
 // =======================
 const wildAnimalData = [
   {
     name: "パンダ",
-    img: "img/animal/パンダ.png",
+    img: "img/animal-new2/パンダ_new2.png",
+    habitatCategory: "森林",
+    habitatDetail: "ジャンプステージ",
     favorites: [
       { name: "竹", img: "img/store-ingredient/竹.png" },
       { name: "リンゴ", img: "img/store-ingredient/リンゴ.png" },
@@ -8580,7 +8579,9 @@ const wildAnimalData = [
   },
   {
     name: "カピバラ",
-    img: "img/animal/カピバラ.png",
+    img: "img/animal-new2/カピバラ_new2.png",
+    habitatCategory: "温泉山",
+    habitatDetail: "遺跡",
     favorites: [
       { name: "トマト", img: "img/gardening/トマト.png" },
       { name: "ブドウ", img: "img/gardening/ブドウ.png" },
@@ -8591,7 +8592,9 @@ const wildAnimalData = [
   },
   {
     name: "ウサギ",
-    img: "img/animal/ウサギ.png",
+    img: "img/animal-new2/ウサギ_new2.png",
+    habitatCategory: "郊外",
+    habitatDetail: "", //★要調べ:生息地域の詳細
     favorites: [
       { name: "雑草", img: "img/store-ingredient/雑草.png" },
       { name: "ニンジン", img: "img/gardening/ニンジン.png" },
@@ -8602,7 +8605,9 @@ const wildAnimalData = [
   },
   {
     name: "キツネ",
-    img: "img/animal/キツネ.png",
+    img: "img/animal-new2/キツネ_new2.png",
+    habitatCategory: "花畑",
+    habitatDetail: "風車の花畑",
     favorites: [
       { name: "肉", img: "img/store-ingredient/肉.png" },
       { name: "ヨーロピアンパーチ", img: "img/fish/ヨーロピアンパーチ.png" },
@@ -8613,7 +8618,9 @@ const wildAnimalData = [
   },
   {
     name: "ラッコ",
-    img: "img/animal/ラッコ.png",
+    img: "img/animal-new2/ラッコ_new2.png",
+    habitatCategory: "漁村",
+    habitatDetail: "漁村広場",
     favorites: [
       { name: "ウミエビ", img: "img/fish/ウミエビ.png" },
       { name: "コウライエビ", img: "img/fish/コウライエビ.png" },
@@ -8624,7 +8631,9 @@ const wildAnimalData = [
   },
   {
     name: "テン",
-    img: "img/animal/テン.png",
+    img: "img/animal-new2/テン_new2.png",
+    habitatCategory: "ホーム",
+    habitatDetail: "", //★要調べ:生息地域の詳細
     favorites: [
       { name: "卵", img: "img/store-ingredient/卵.png" },
       { name: "スズキ", img: "img/fish/スズキ.png" },
@@ -8635,7 +8644,9 @@ const wildAnimalData = [
   },
   {
     name: "ニホンジカ",
-    img: "img/animal/ニホンジカ.png",
+    img: "img/animal-new2/ニホンジカ_new2.png",
+    habitatCategory: "森林",
+    habitatDetail: "コジカ塔",
     favorites: [
       { name: "低木の枝", img: "img/store-ingredient/低木の枝.png" },
       { name: "レタス", img: "img/gardening/レタス.png" },
@@ -8646,7 +8657,9 @@ const wildAnimalData = [
   },
   {
     name: "アルパカ",
-    img: "img/animal/アルパカ.png",
+    img: "img/animal-new2/アルパカ_new2.png",
+    habitatCategory: "花畑",
+    habitatDetail: "パープルビーチ",
     favorites: [
       { name: "ブルーベリー", img: "img/store-ingredient/ブルーベリー.png" },
       { name: "パイナップル", img: "img/gardening/パイナップル.png" },
@@ -8657,7 +8670,9 @@ const wildAnimalData = [
   },
   {
     name: "ペンギン",
-    img: "img/animal/ペンギン.png",
+    img: "img/animal-new2/ペンギン_new2.png",
+    habitatCategory: "温泉山",
+    habitatDetail: "温泉",
     favorites: [
       { name: "ニシイワシ", img: "img/fish/ニシイワシ.png" },
       { name: "ウミエビ", img: "img/fish/ウミエビ.png" },
@@ -8669,7 +8684,9 @@ const wildAnimalData = [
   },
   {
     name: "MALTESE",
-    img: "img/animal/MALTESE.png",
+    img: "img/animal-new2/MALTESE_new2.png",
+    habitatCategory: "森林",
+    habitatDetail: "森の島",
     favorites: [
       { name: "ドッグフード", img: "img/store-ingredient/ドッグフード.png" },
       { name: "肉", img: "img/store-ingredient/肉.png" },
@@ -8681,7 +8698,9 @@ const wildAnimalData = [
   },
   {
     name: "イルカ",
-    img: "img/animal/イルカ.png",
+    img: "img/animal-new2/イルカ_new2.png",
+    habitatCategory: "ホエールフォール峡谷",
+    habitatDetail: "",
     favorites: [
       { name: "ニシイワシ", img: "img/fish/ニシイワシ.png" },
       { name: "スズキ", img: "img/fish/スズキ.png" },

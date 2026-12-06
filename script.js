@@ -762,12 +762,31 @@ function resetFiltersCat() {
 // アクティブフィルターチップ
 // =======================
 
+function renderActiveFilterChips(containerId, chips, applyFilter) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.replaceChildren();
+
+  chips.forEach(({ label, clear }) => {
+    const chip = document.createElement("button");
+    chip.className = "active-chip";
+    chip.type = "button";
+    chip.append(document.createTextNode(`${label} `));
+    const clearMark = document.createElement("span");
+    clearMark.className = "active-chip-x";
+    clearMark.textContent = "×";
+    chip.appendChild(clearMark);
+    chip.addEventListener("click", () => {
+      clear();
+      saveFilterState();
+      applyFilter();
+    });
+    container.appendChild(chip);
+  });
+}
+
 /** ページ1のアクティブなフィルター条件をチップとして表示し、クリックで解除できるようにする */
 function updateActiveChips1() {
-  const container = document.getElementById("activeChips1");
-  if (!container) return;
-  container.innerHTML = "";
-
   const chips = [];
   const season = seasonFilter?.value;
   if (season) {
@@ -784,7 +803,7 @@ function updateActiveChips1() {
       },
     });
   }
-  if (!zukanLandscapeQuery.matches && place1Filter?.value)
+  if (place1Filter?.value)
     chips.push({
       label: `場所1：${place1Filter.value}`,
       clear: () => {
@@ -793,7 +812,7 @@ function updateActiveChips1() {
         if (place2Filter) place2Filter.value = "";
       },
     });
-  if (!zukanLandscapeQuery.matches && place2Filter?.value)
+  if (place2Filter?.value)
     chips.push({
       label: `場所2：${place2Filter.value}`,
       clear: () => {
@@ -826,28 +845,15 @@ function updateActiveChips1() {
       },
     });
 
-  chips.forEach(({ label, clear }) => {
-    const chip = document.createElement("button");
-    chip.className = "active-chip";
-    chip.type = "button";
-    chip.innerHTML = `${label} <span class="active-chip-x">×</span>`;
-    chip.addEventListener("click", () => {
-      clear();
-      saveFilterState();
-      filterCreatures();
-    });
-    container.appendChild(chip);
-  });
-  if (typeof updateFilterBadge === "function")
-    updateFilterBadge("filterToggleBtn1", chips.length);
+  renderActiveFilterChips(
+    "activeChips1",
+    chips,
+    filterCreatures,
+  );
 }
 
 /** ページ2のアクティブなフィルター条件をチップとして表示する */
 function updateActiveChips2() {
-  const container = document.getElementById("activeChips2");
-  if (!container) return;
-  container.innerHTML = "";
-
   const chips = [];
   const season2 = seasonFilterPage2?.value;
   if (season2) {
@@ -877,28 +883,15 @@ function updateActiveChips2() {
         hobbyModeFilterPage2.value = "";
       },
     });
-  chips.forEach(({ label, clear }) => {
-    const chip = document.createElement("button");
-    chip.className = "active-chip";
-    chip.type = "button";
-    chip.innerHTML = `${label} <span class="active-chip-x">×</span>`;
-    chip.addEventListener("click", () => {
-      clear();
-      saveFilterState();
-      filterAndRenderPage2();
-    });
-    container.appendChild(chip);
-  });
-  if (typeof updateFilterBadge === "function")
-    updateFilterBadge("filterToggleBtn2", chips.length);
+  renderActiveFilterChips(
+    "activeChips2",
+    chips,
+    filterAndRenderPage2,
+  );
 }
 
 /** 海洋清掃のアクティブなフィルター条件をチップとして表示する */
 function updateActiveChipsShell() {
-  const container = document.getElementById("activeChipsShell");
-  if (!container) return;
-  container.innerHTML = "";
-
   const chips = [];
   if (timeFilterShell?.value)
     chips.push({
@@ -917,20 +910,11 @@ function updateActiveChipsShell() {
       },
     });
 
-  chips.forEach(({ label, clear }) => {
-    const chip = document.createElement("button");
-    chip.className = "active-chip";
-    chip.type = "button";
-    chip.innerHTML = `${label} <span class="active-chip-x">×</span>`;
-    chip.addEventListener("click", () => {
-      clear();
-      saveFilterState();
-      filterShell();
-    });
-    container.appendChild(chip);
-  });
-  if (typeof updateFilterBadge === "function")
-    updateFilterBadge("filterToggleBtnShell", chips.length);
+  renderActiveFilterChips(
+    "activeChipsShell",
+    chips,
+    filterShell,
+  );
 }
 
 // =======================
@@ -953,8 +937,8 @@ function filterCreatures() {
   };
   const season = seasonFilter.value;
   const hobby = hobbyFilter.value;
-  const place1 = zukanLandscapeQuery.matches ? "" : place1Filter.value;
-  const place2 = zukanLandscapeQuery.matches ? "" : place2Filter.value;
+  const place1 = place1Filter.value;
+  const place2 = place2Filter.value;
   const time = timeFilter.value;
   const weather = weatherFilter.value;
   const keyword = normalizeKanaForSearch(searchInput.value.trim());
@@ -1143,20 +1127,72 @@ function setupBookCatalogPagers() {
       panelId: null,
       indicatorId: "shellPageIndicator",
     },
+    {
+      resultId: "resultPage3",
+      panelId: "animalSection-cat",
+      navigationHostId: "page-cat",
+      cardSelector: ".pet-book-spread",
+      animalSpread: true,
+      petType: "cat",
+    },
+    {
+      resultId: "resultPageDog",
+      panelId: "animalSection-dog",
+      navigationHostId: "page-cat",
+      cardSelector: ".pet-book-spread",
+      animalSpread: true,
+      petType: "dog",
+    },
+    {
+      resultId: "resultPageWild",
+      panelId: "animalSection-wild",
+      navigationHostId: "page-cat",
+      cardSelector: ".wild-animal-card",
+      animalSpread: true,
+    },
   ];
 
-  definitions.forEach(({ resultId, panelId, indicatorId }) => {
+  definitions.forEach((definition) => {
+    const {
+      resultId,
+      panelId,
+      navigationHostId,
+      indicatorId,
+      cardSelector,
+      animalSpread = false,
+      petType,
+    } = definition;
     const resultRoot = document.getElementById(resultId);
-    const panel =
-      resultId === "result"
-        ? document.getElementById(panelId)
-        : resultRoot?.closest(".library-book-column-right");
-    const indicator = document.getElementById(indicatorId);
-    if (!resultRoot || !panel || !indicator) return;
+    const panel = panelId
+      ? document.getElementById(panelId)
+      : resultRoot?.closest(".library-book-column-right");
+    const navigationHost = navigationHostId
+      ? document.getElementById(navigationHostId)
+      : panel;
+    const gestureSurface = panel?.closest(".page");
+    const indicator = indicatorId
+      ? document.getElementById(indicatorId)
+      : document.createElement("span");
+    if (
+      !resultRoot ||
+      !panel ||
+      !navigationHost ||
+      !gestureSurface ||
+      !indicator
+    ) {
+      return;
+    }
+    indicator.classList.add("book-page-indicator");
 
     const getCardPageSize = () => 1;
     let pages = [];
     let currentPage = 0;
+    let activePetSlot =
+      petType === "cat"
+        ? activeCatIndex
+        : petType === "dog"
+          ? activeDogIndex
+          : null;
     let pointerStart = null;
     let touchStart = null;
     let suppressNextClick = false;
@@ -1165,11 +1201,11 @@ function setupBookCatalogPagers() {
     let isPageTurning = false;
 
     resultRoot.classList.add("book-paged-result-list");
-    panel.classList.add("book-paged-results");
+    if (!animalSpread) panel.classList.add("book-paged-results");
     panel.tabIndex = 0;
     panel.setAttribute(
       "aria-label",
-      "図鑑の見開き。左右の端をタップするか左右にスワイプして項目をめくります。",
+      "本の紙面をドラッグして項目をめくります。右ページから左へ引くと次へ、左ページから右へ引くと前へ進みます。",
     );
 
     const navigation = document.createElement("nav");
@@ -1186,14 +1222,26 @@ function setupBookCatalogPagers() {
     nextButton.setAttribute("aria-label", "次の項目");
     nextButton.textContent = "›";
     navigation.append(previousButton, indicator, nextButton);
-    panel.appendChild(navigation);
+    navigationHost.appendChild(navigation);
 
     const spreadMoves = new WeakMap();
-    const cardsIn = (element) => [
-      ...element.querySelectorAll(".card-flip"),
-    ];
+    const itemSelector = cardSelector || ".card-flip";
+    const cardsIn = (element) => [...element.querySelectorAll(itemSelector)];
     const hasVisibleCard = (element) =>
-      Boolean(element.querySelector(".card-flip:not([hidden])"));
+      Boolean(element.querySelector(`${itemSelector}:not([hidden])`));
+    const syncPetBookPage = () => {
+      if (
+        !petType ||
+        document.getElementById("animalTypeSelect")?.value !== petType
+      ) {
+        return;
+      }
+      const page = document.getElementById("page-cat");
+      const mode = currentPage === 0 ? "profile" : "candidates";
+      if (!page || page.dataset.petPageMode === mode) return;
+      page.dataset.petPageMode = mode;
+      document.dispatchEvent(new Event("heartpia:petbook-pagechange"));
+    };
 
     const moveCardDetailsToSpread = (card) => {
       if (spreadMoves.has(card)) return;
@@ -1252,6 +1300,13 @@ function setupBookCatalogPagers() {
 
     const update = () => {
       const cards = cardsIn(resultRoot);
+      if (petType) {
+        const nextSlot = petType === "cat" ? activeCatIndex : activeDogIndex;
+        if (nextSlot !== activePetSlot) {
+          activePetSlot = nextSlot;
+          currentPage = 0;
+        }
+      }
       if (landscapeQuery.matches) {
         cards.forEach(moveCardDetailsToSpread);
       } else {
@@ -1273,7 +1328,9 @@ function setupBookCatalogPagers() {
           .forEach((element) => {
             element.hidden = false;
           });
+        navigation.hidden = true;
         indicator.hidden = true;
+        syncPetBookPage();
         return;
       }
 
@@ -1350,9 +1407,13 @@ function setupBookCatalogPagers() {
       indicator.textContent = pages.length
         ? `${currentPage + 1} / ${pages.length}`
         : "";
-      navigation.hidden = !landscapeQuery.matches || pages.length === 0;
+      navigation.hidden =
+        !landscapeQuery.matches ||
+        pages.length === 0 ||
+        (animalSpread && Boolean(panel.closest("[hidden]")));
       previousButton.disabled = currentPage <= 0;
       nextButton.disabled = currentPage >= pages.length - 1;
+      syncPetBookPage();
     };
 
     const clearPageTurn = () => {
@@ -1365,6 +1426,46 @@ function setupBookCatalogPagers() {
       isPageTurning = false;
     };
     const cloneTurnPage = (source, side, layout) => {
+      if (animalSpread) {
+        if (!source) return null;
+        const sheet = document.createElement("div");
+        sheet.className = `library-book-sheet ${
+          side === "left" ? "is-left-sheet" : "is-right-sheet"
+        }`;
+        sheet.setAttribute("aria-hidden", "true");
+        sheet.inert = true;
+        sheet.style.cssText =
+          "position:absolute;inset:0;overflow:hidden;";
+
+        const pageClone = source.cloneNode(true);
+        pageClone.removeAttribute("id");
+        pageClone.removeAttribute("hidden");
+        pageClone.querySelectorAll("[id]").forEach((element) => {
+          element.removeAttribute("id");
+        });
+        pageClone.setAttribute("aria-hidden", "true");
+        pageClone.inert = true;
+        pageClone.style.setProperty("position", "absolute", "important");
+        pageClone.style.setProperty("top", "0", "important");
+        pageClone.style.setProperty(
+          "left",
+          side === "left" ? "0" : "-100%",
+          "important",
+        );
+        pageClone.style.setProperty("width", "200%", "important");
+        pageClone.style.setProperty("height", "100%", "important");
+        pageClone.style.setProperty("max-width", "none", "important");
+        pageClone.style.setProperty("margin", "0", "important");
+        pageClone.style.setProperty(
+          "opacity",
+          window.getComputedStyle(source).opacity,
+          "important",
+        );
+        pageClone.style.setProperty("pointer-events", "none", "important");
+        sheet.appendChild(pageClone);
+        return sheet;
+      }
+
       const sourceCard = source?.closest(".card-flip");
       const faceBounds = layout.faceBounds[side];
       if (!source || !sourceCard || !faceBounds) return null;
@@ -1439,15 +1540,21 @@ function setupBookCatalogPagers() {
         },
       };
       const isForward = direction > 0;
-      const currentStatic = currentCard?.querySelector(
-        isForward ? ".card-front" : ".card-back",
-      );
-      const currentLeaf = currentCard?.querySelector(
-        isForward ? ".card-back" : ".card-front",
-      );
-      const nextLeaf = nextCard?.querySelector(
-        isForward ? ".card-front" : ".card-back",
-      );
+      const currentStatic = animalSpread
+        ? currentCard
+        : currentCard?.querySelector(
+            isForward ? ".card-front" : ".card-back",
+          );
+      const currentLeaf = animalSpread
+        ? currentCard
+        : currentCard?.querySelector(
+            isForward ? ".card-back" : ".card-front",
+          );
+      const nextLeaf = animalSpread
+        ? nextCard
+        : nextCard?.querySelector(
+            isForward ? ".card-front" : ".card-back",
+          );
       const staticContent = cloneTurnPage(
         currentStatic,
         isForward ? "left" : "right",
@@ -1552,14 +1659,19 @@ function setupBookCatalogPagers() {
         24,
         Math.min(48, panel.clientWidth * 0.08),
       );
+      if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) >= 8) {
+        suppressSwipeClick();
+      }
       if (
         Math.abs(deltaX) < swipeThreshold ||
         Math.abs(deltaX) < Math.abs(deltaY)
       ) {
         return;
       }
-      suppressSwipeClick();
-      turnPage(deltaX < 0 ? 1 : -1);
+      const bounds = gestureSurface.getBoundingClientRect();
+      const isLeftPage = start.x < bounds.left + bounds.width / 2;
+      if ((isLeftPage && deltaX < 0) || (!isLeftPage && deltaX > 0)) return;
+      turnPage(isLeftPage ? -1 : 1);
     };
     previousButton.addEventListener("click", () => turnPage(-1));
     nextButton.addEventListener("click", () => turnPage(1));
@@ -1580,9 +1692,49 @@ function setupBookCatalogPagers() {
 
     const observer = new MutationObserver(update);
     observer.observe(resultRoot, { childList: true, subtree: true });
+    if (animalSpread) {
+      observer.observe(panel, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+      document
+        .getElementById("animalTypeSelect")
+        ?.addEventListener("change", () => {
+          if (
+            petType &&
+            document.getElementById("animalTypeSelect")?.value === petType
+          ) {
+            currentPage = 0;
+          }
+          update();
+        });
+      if (petType) {
+        document.addEventListener("heartpia:bookchange", () => {
+          if (document.documentElement.dataset.activeBookId !== "animals")
+            return;
+          currentPage = 0;
+          update();
+        });
+        const renderPetItems =
+          petType === "cat" ? renderPage3FishList : renderPageDogList;
+        if (typeof landscapeQuery.addEventListener === "function") {
+          landscapeQuery.addEventListener("change", renderPetItems);
+        } else {
+          landscapeQuery.addListener(renderPetItems);
+        }
+      }
+    }
 
-    panel.addEventListener("pointerdown", (event) => {
+    const isActiveAnimalPanel = () =>
+      !animalSpread ||
+      panel.id ===
+        `animalSection-${document.getElementById("animalTypeSelect")?.value}`;
+    gestureSurface.addEventListener("pointerdown", (event) => {
       if (!event.isPrimary) return;
+      if (!isActiveAnimalPanel()) {
+        pointerStart = null;
+        return;
+      }
       clearClickSuppression();
       if (
         !landscapeQuery.matches ||
@@ -1598,22 +1750,26 @@ function setupBookCatalogPagers() {
         y: event.clientY,
         pointerId: event.pointerId,
       };
-      panel.setPointerCapture(event.pointerId);
+      const captureTarget = panel.contains(event.target)
+        ? panel
+        : gestureSurface;
+      captureTarget.setPointerCapture(event.pointerId);
     });
-    panel.addEventListener("pointerup", (event) => {
+    gestureSurface.addEventListener("pointerup", (event) => {
       if (!pointerStart || event.pointerId !== pointerStart.pointerId) return;
       const start = pointerStart;
       pointerStart = null;
       if (event.pointerType === "touch") touchStart = null;
       turnPageFromSwipe(start, event.clientX, event.clientY);
     });
-    panel.addEventListener("pointercancel", (event) => {
+    gestureSurface.addEventListener("pointercancel", (event) => {
       if (pointerStart?.pointerId === event.pointerId) pointerStart = null;
     });
-    panel.addEventListener(
+    gestureSurface.addEventListener(
       "touchstart",
       (event) => {
         if (
+          !isActiveAnimalPanel() ||
           !landscapeQuery.matches ||
           event.target.closest(".book-page-turn-overlay") ||
           event.touches.length !== 1 ||
@@ -1631,7 +1787,7 @@ function setupBookCatalogPagers() {
       },
       { passive: true },
     );
-    panel.addEventListener(
+    gestureSurface.addEventListener(
       "touchend",
       (event) => {
         if (!touchStart) return;
@@ -1649,9 +1805,19 @@ function setupBookCatalogPagers() {
       },
       { passive: true },
     );
-    panel.addEventListener("touchcancel", () => {
+    gestureSurface.addEventListener("touchcancel", () => {
       touchStart = null;
     });
+    gestureSurface.addEventListener(
+      "click",
+      (event) => {
+        if (!suppressNextClick) return;
+        clearClickSuppression();
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
     resultRoot.addEventListener("contextmenu", (event) => {
       if (event.target.closest("img")) event.preventDefault();
     });
@@ -1713,9 +1879,6 @@ function setupBookCatalogPagers() {
 
 function setupSingleItemBookPagers() {
   const definitions = [
-    { pageId: "page-cat", rootId: "resultPage3", selector: ".cat-fish-card" },
-    { pageId: "page-cat", rootId: "resultPageDog", selector: ".cat-fish-card" },
-    { pageId: "page-cat", rootId: "resultPageWild", selector: ".wild-animal-card" },
     { pageId: "page-test", rootId: "testResult", selector: ".test-chip" },
   ];
 
@@ -1769,6 +1932,146 @@ function setupSingleItemBookPagers() {
     };
     previousButton.addEventListener("click", () => turnPage(-1));
     nextButton.addEventListener("click", () => turnPage(1));
+    if (pageId === "page-cat") {
+      let pointerStart = null;
+      let touchStart = null;
+      let suppressNextClick = false;
+      let clickSuppressionTimer = null;
+      root.addEventListener("dragstart", (event) => {
+        if (event.target instanceof HTMLImageElement) event.preventDefault();
+      });
+      const clearClickSuppression = () => {
+        suppressNextClick = false;
+        window.clearTimeout(clickSuppressionTimer);
+        clickSuppressionTimer = null;
+      };
+      const suppressSwipeClick = () => {
+        clearClickSuppression();
+        suppressNextClick = true;
+        clickSuppressionTimer = window.setTimeout(
+          clearClickSuppression,
+          500,
+        );
+      };
+      const turnPageFromSwipe = (start, clientX, clientY) => {
+        const deltaX = clientX - start.x;
+        const deltaY = clientY - start.y;
+        const swipeThreshold = Math.max(
+          24,
+          Math.min(48, root.clientWidth * 0.08),
+        );
+        if (
+          Math.abs(deltaX) < swipeThreshold ||
+          Math.abs(deltaX) < Math.abs(deltaY)
+        ) {
+          return;
+        }
+        suppressSwipeClick();
+        turnPage(deltaX < 0 ? 1 : -1);
+      };
+
+      root.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary) return;
+        clearClickSuppression();
+        if (
+          !zukanLandscapeQuery.matches ||
+          event.target.closest(".book-page-turn-overlay") ||
+          (event.pointerType === "mouse" && event.button !== 0) ||
+          event.target.closest("input, button, select, textarea, a, label")
+        ) {
+          pointerStart = null;
+          return;
+        }
+        pointerStart = {
+          x: event.clientX,
+          y: event.clientY,
+          pointerId: event.pointerId,
+        };
+        root.setPointerCapture(event.pointerId);
+      });
+      root.addEventListener("pointerup", (event) => {
+        if (!pointerStart || event.pointerId !== pointerStart.pointerId) return;
+        const start = pointerStart;
+        pointerStart = null;
+        if (event.pointerType === "touch") touchStart = null;
+        turnPageFromSwipe(start, event.clientX, event.clientY);
+      });
+      root.addEventListener("pointercancel", (event) => {
+        if (pointerStart?.pointerId === event.pointerId) pointerStart = null;
+      });
+      root.addEventListener(
+        "touchstart",
+        (event) => {
+          if (
+            !zukanLandscapeQuery.matches ||
+            event.touches.length !== 1 ||
+            event.target.closest("input, button, select, textarea, a, label")
+          ) {
+            touchStart = null;
+            return;
+          }
+          const touch = event.changedTouches[0] || event.touches[0];
+          touchStart = {
+            x: touch.clientX,
+            y: touch.clientY,
+            identifier: touch.identifier,
+          };
+        },
+        { passive: true },
+      );
+      root.addEventListener(
+        "touchend",
+        (event) => {
+          if (!touchStart) return;
+          const start = touchStart;
+          let touch = null;
+          for (let index = 0; index < event.changedTouches.length; index += 1) {
+            const item = event.changedTouches.item(index);
+            if (item.identifier === start.identifier) {
+              touch = item;
+              break;
+            }
+          }
+          touchStart = null;
+          if (touch) turnPageFromSwipe(start, touch.clientX, touch.clientY);
+        },
+        { passive: true },
+      );
+      root.addEventListener("touchcancel", () => {
+        touchStart = null;
+      });
+      root.addEventListener(
+        "click",
+        (event) => {
+          if (suppressNextClick) {
+            clearClickSuppression();
+            event.preventDefault();
+            event.stopPropagation();
+            return;
+          }
+          if (
+            !zukanLandscapeQuery.matches ||
+            event.target.closest(
+              ".book-page-turn-overlay, .book-page-indicator, input, button, select, a, textarea",
+            )
+          ) {
+            return;
+          }
+          const bounds = root.getBoundingClientRect();
+          const edgeWidth = Math.max(18, Math.min(34, bounds.width * 0.08));
+          if (event.clientX <= bounds.left + edgeWidth) {
+            turnPage(-1);
+          } else if (event.clientX >= bounds.right - edgeWidth) {
+            turnPage(1);
+          } else {
+            return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+        },
+        true,
+      );
+    }
     new MutationObserver(update).observe(root, {
       childList: true,
       subtree: true,
@@ -1787,31 +2090,26 @@ function setupSingleItemBookPagers() {
  * 獲得/★5/マスタートグルボタンのUI状態（クラス・テキスト・aria-pressed）を
  * 内部変数 showAcquired / showFiveStar / showMaster に合わせて更新する
  */
+function updateToggleButton(button, active, label) {
+  button.classList.toggle("active", active);
+  button.setAttribute("aria-pressed", active.toString());
+  button.textContent = label;
+}
+
+function updateStarMasterModeToggle(button, mode) {
+  const label = mode.toUpperCase();
+  button.dataset.mode = mode;
+  button.textContent = label;
+  button.setAttribute("aria-label", `★5とマスターの絞り込み条件: ${label}`);
+  button.setAttribute("aria-pressed", (mode === "and").toString());
+}
+
 function updateToggleButtons() {
-  acquiredToggle.classList.toggle("active", showAcquired);
-  acquiredToggle.setAttribute("aria-pressed", showAcquired.toString());
-  acquiredToggle.textContent = "獲得";
-
-  star5Toggle.classList.toggle("active", showFiveStar);
-  star5Toggle.setAttribute("aria-pressed", showFiveStar.toString());
-  star5Toggle.textContent = "★5";
-
-  masterToggle.classList.toggle("active", showMaster);
-  masterToggle.setAttribute("aria-pressed", showMaster.toString());
-  masterToggle.textContent = "マスター";
-
-  if (starMasterModeToggle) {
-    starMasterModeToggle.dataset.mode = starMasterFilterMode;
-    starMasterModeToggle.textContent = starMasterFilterMode.toUpperCase();
-    starMasterModeToggle.setAttribute(
-      "aria-label",
-      `★5とマスターの絞り込み条件: ${starMasterFilterMode.toUpperCase()}`,
-    );
-    starMasterModeToggle.setAttribute(
-      "aria-pressed",
-      (starMasterFilterMode === "and").toString(),
-    );
-  }
+  updateToggleButton(acquiredToggle, showAcquired, "獲得");
+  updateToggleButton(star5Toggle, showFiveStar, "★5");
+  updateToggleButton(masterToggle, showMaster, "マスター");
+  if (starMasterModeToggle)
+    updateStarMasterModeToggle(starMasterModeToggle, starMasterFilterMode);
 }
 
 const STORAGE_KEY = "heartpia-state-v2";
@@ -2397,31 +2695,14 @@ function updateCountersPage2(shownList) {
  */
 function updateToggleButtonsPage2() {
   if (!acquiredTogglePage2) return;
-  acquiredTogglePage2.classList.toggle("active", showAcquiredPage2);
-  acquiredTogglePage2.setAttribute(
-    "aria-pressed",
-    showAcquiredPage2.toString(),
-  );
-  acquiredTogglePage2.textContent = "獲得";
-  star5TogglePage2.classList.toggle("active", showFiveStarPage2);
-  star5TogglePage2.setAttribute("aria-pressed", showFiveStarPage2.toString());
-  star5TogglePage2.textContent = "★5";
-  masterTogglePage2.classList.toggle("active", showMasterPage2);
-  masterTogglePage2.setAttribute("aria-pressed", showMasterPage2.toString());
-  masterTogglePage2.textContent = "マスター";
-  if (starMasterModeTogglePage2) {
-    starMasterModeTogglePage2.dataset.mode = starMasterFilterModePage2;
-    starMasterModeTogglePage2.textContent =
-      starMasterFilterModePage2.toUpperCase();
-    starMasterModeTogglePage2.setAttribute(
-      "aria-label",
-      `★5とマスターの絞り込み条件: ${starMasterFilterModePage2.toUpperCase()}`,
+  updateToggleButton(acquiredTogglePage2, showAcquiredPage2, "獲得");
+  updateToggleButton(star5TogglePage2, showFiveStarPage2, "★5");
+  updateToggleButton(masterTogglePage2, showMasterPage2, "マスター");
+  if (starMasterModeTogglePage2)
+    updateStarMasterModeToggle(
+      starMasterModeTogglePage2,
+      starMasterFilterModePage2,
     );
-    starMasterModeTogglePage2.setAttribute(
-      "aria-pressed",
-      (starMasterFilterModePage2 === "and").toString(),
-    );
-  }
 }
 
 function updateCountersShell(shownList) {
@@ -2439,31 +2720,14 @@ function updateCountersShell(shownList) {
 
 function updateToggleButtonsShell() {
   if (!acquiredToggleShell) return;
-  acquiredToggleShell.classList.toggle("active", showAcquiredShell);
-  acquiredToggleShell.setAttribute(
-    "aria-pressed",
-    showAcquiredShell.toString(),
-  );
-  acquiredToggleShell.textContent = "獲得";
-  star5ToggleShell.classList.toggle("active", showFiveStarShell);
-  star5ToggleShell.setAttribute("aria-pressed", showFiveStarShell.toString());
-  star5ToggleShell.textContent = "★5";
-  masterToggleShell.classList.toggle("active", showMasterShell);
-  masterToggleShell.setAttribute("aria-pressed", showMasterShell.toString());
-  masterToggleShell.textContent = "マスター";
-  if (starMasterModeToggleShell) {
-    starMasterModeToggleShell.dataset.mode = starMasterFilterModeShell;
-    starMasterModeToggleShell.textContent =
-      starMasterFilterModeShell.toUpperCase();
-    starMasterModeToggleShell.setAttribute(
-      "aria-label",
-      `★5とマスターの絞り込み条件: ${starMasterFilterModeShell.toUpperCase()}`,
+  updateToggleButton(acquiredToggleShell, showAcquiredShell, "獲得");
+  updateToggleButton(star5ToggleShell, showFiveStarShell, "★5");
+  updateToggleButton(masterToggleShell, showMasterShell, "マスター");
+  if (starMasterModeToggleShell)
+    updateStarMasterModeToggle(
+      starMasterModeToggleShell,
+      starMasterFilterModeShell,
     );
-    starMasterModeToggleShell.setAttribute(
-      "aria-pressed",
-      (starMasterFilterModeShell === "and").toString(),
-    );
-  }
 }
 
 // 獲得トグルをOFFにすると、★5・マスタートグルも連動してOFFになる
@@ -3072,13 +3336,17 @@ function renderList(list, hobbyLevelMap, _opts) {
       star2Data?.tc ?? (star1Data ? (star1Data.tc ?? 0) * 4 : 0);
     const star5PriceData = c.rarityData.find((r) => r.star === 5);
     const star5Price =
-      c.noStar || c.hobby === "海洋清掃" || c.rarityData.length === 0
+      c.noStar || c.rarityData.length === 0
         ? null
         : star5PriceData?.price > 0
           ? star5PriceData.price
           : c.hobby === "野鳥観察"
             ? baseStar2 * 8
             : Math.floor(baseStar1 * 8);
+    const bookSellPrice =
+      c.hobby === "海洋清掃" && c.noStar ? baseStar1 : star5Price;
+    const bookSellPriceRarity =
+      c.hobby === "海洋清掃" && c.noStar ? "" : "(★5)";
 
     const star5TcData = c.rarityData.find((r) => r.star === 5);
     const showTc =
@@ -3101,12 +3369,7 @@ function renderList(list, hobbyLevelMap, _opts) {
 
     // レアリティブロック（★1〜★5）の売値・TC計算
     // 野鳥観察は★2基準（★1は4分の1）、それ以外は★1基準（各倍率を乗算）
-    const rarityStars =
-      c.hobby === "海洋清掃"
-        ? [1, 2, 3, 4, 10]
-        : c.noStar
-          ? [1]
-          : [1, 2, 3, 4, 5];
+    const rarityStars = c.noStar ? [1] : [1, 2, 3, 4, 5];
     const rarityBlocks =
       isNameOnlyFestivalItem(c) || c.rarityData.length === 0
         ? isNameOnlyFestivalItem(c)
@@ -3146,7 +3409,7 @@ function renderList(list, hobbyLevelMap, _opts) {
                   break;
               }
             } else if (c.hobby === "海洋清掃") {
-              const multiplier = { 2: 2, 3: 3, 4: 4, 10: 10 };
+              const multiplier = { 2: 2, 3: 3, 4: 4, 5: 8 };
               if (star === 1) {
                 calculatedPrice = baseStar1;
                 calculatedTc = baseStar1Tc;
@@ -3186,7 +3449,7 @@ function renderList(list, hobbyLevelMap, _opts) {
         ? []
         : ["特になし"];
     const hasBookCreatureDetails =
-      ["釣り", "虫捕り", "野鳥観察"].includes(c.hobby) &&
+      ["釣り", "虫捕り", "野鳥観察", "海洋清掃"].includes(c.hobby) &&
       !isNameOnlyFestivalItem(c);
     const frontTimeRowMarkup = timeRowMarkup();
     const frontWeatherRowMarkup = hasBookCreatureDetails
@@ -3258,7 +3521,7 @@ function renderList(list, hobbyLevelMap, _opts) {
             <div class="card-book-meta">
               <span>Lv.${c.level ?? "?"}</span>
               ${fishShadowLabel ? `<span>${fishShadowLabel}</span>` : ""}
-              ${star5Price === null ? "" : `<span>売値：${star5Price}G(★5)</span>`}
+              ${bookSellPrice === null ? "" : `<span>売値：${bookSellPrice}G${bookSellPriceRarity}</span>`}
               ${star5Tc === null ? "" : `<span class="card-book-meta-tc">TC：${star5Tc}C(★5)</span>`}
             </div>
             ${isNameOnlyFestivalItem(c) ? '<div class="note">詳細データ未登録</div>' : ""}
@@ -4680,7 +4943,7 @@ const normalDogCandidates = dogFoodList
 /** 指定インデックスのにゃんこのデフォルト状態オブジェクトを返す */
 function createDefaultCatState(index) {
   return {
-    name: `猫${index + 1}`,
+    name: `にゃんこ${index + 1}`,
     excludedFishNames: [],
     favoriteFishNames: [],
     pickyFishNames: [],
@@ -4711,15 +4974,15 @@ function createDefaultDogStates() {
   );
 }
 
-// アクティブなにゃんこのインデックス、全スロットの状態、「好物じゃない表示」フラグ
+// アクティブなにゃんこのインデックス、全スロットの状態、普通表示フラグ
 let activeCatIndex = 0;
 let catStates = createDefaultCatStates();
-let showCat5ExcludedOnly = false;
+let showCatNormalItems = false;
 
 // アクティブなわんこのインデックスと全スロットの状態、「普通表示」フラグ
 let activeDogIndex = 0;
 let dogStates = createDefaultDogStates();
-let showDog5ExcludedOnly = false;
+let showDogNormalItems = false;
 
 /** 現在アクティブなにゃんこの状態オブジェクトを返す */
 function getActiveCatState() {
@@ -4731,11 +4994,408 @@ function getActiveDogState() {
   return dogStates[activeDogIndex] || createDefaultDogState(activeDogIndex);
 }
 
+function escapePetHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+    return entities[character];
+  });
+}
+
+function petPhotoStorageKey(type, index) {
+  return `heartpia_pet_photo_v1_${type}_${index}`;
+}
+
+function getPetPhoto(type, index) {
+  try {
+    return localStorage.getItem(petPhotoStorageKey(type, index)) || "";
+  } catch (error) {
+    console.error("Heartpia could not read a saved pet photo.", error);
+    return "";
+  }
+}
+
+function removePetPhoto(type, index) {
+  try {
+    localStorage.removeItem(petPhotoStorageKey(type, index));
+    return true;
+  } catch (error) {
+    console.error("Heartpia could not remove a saved pet photo.", error);
+    window.alert(
+      "端末に保存した写真を削除できませんでした。ブラウザーの保存領域を確認してください。",
+    );
+    return false;
+  }
+}
+
+function handlePetPhotoDeleteClick(event, type, index, rerender) {
+  if (!event.target.closest?.("button[data-pet-photo-delete]")) return false;
+  showResetConfirm(
+    "端末に保存した写真を削除しますか？\n削除後はシルエット表示に戻ります。元の写真ファイルは変更されません。",
+    () => {
+      if (removePetPhoto(type, index)) rerender();
+    },
+  );
+  return true;
+}
+
+function showPetPhotoError(error, message) {
+  console.error("Heartpia could not process a pet photo.", error);
+  window.alert(message);
+}
+
+let petPhotoCropSession = null;
+
+function setupPetPhotoCropper() {
+  const dialog = document.getElementById("petPhotoCropDialog");
+  const viewport = dialog?.querySelector("[data-pet-crop-viewport]");
+  const preview = dialog?.querySelector("[data-pet-crop-image]");
+  const zoomInput = dialog?.querySelector("[data-pet-crop-zoom]");
+  const saveButton = dialog?.querySelector("[data-pet-crop-save]");
+  const cancelButton = dialog?.querySelector("[data-pet-crop-cancel]");
+  if (!dialog || !viewport || !preview || !zoomInput || !saveButton || !cancelButton) return;
+
+  function clampPosition(position, viewportSize, imageSize) {
+    return Math.min(0, Math.max(viewportSize - imageSize, position));
+  }
+
+  function updateCropLayout() {
+    const session = petPhotoCropSession;
+    if (!session) return;
+
+    const viewportWidth = viewport.clientWidth;
+    const viewportHeight = viewport.clientHeight;
+    if (!viewportWidth || !viewportHeight) return;
+
+    const centerX = session.scale
+      ? (viewportWidth / 2 - session.x) / session.scale
+      : session.image.naturalWidth / 2;
+    const centerY = session.scale
+      ? (viewportHeight / 2 - session.y) / session.scale
+      : session.image.naturalHeight / 2;
+    session.baseScale = Math.max(
+      viewportWidth / session.image.naturalWidth,
+      viewportHeight / session.image.naturalHeight,
+    );
+    session.scale = session.baseScale * Number(zoomInput.value);
+    const imageWidth = session.image.naturalWidth * session.scale;
+    const imageHeight = session.image.naturalHeight * session.scale;
+    session.x = clampPosition(
+      viewportWidth / 2 - centerX * session.scale,
+      viewportWidth,
+      imageWidth,
+    );
+    session.y = clampPosition(
+      viewportHeight / 2 - centerY * session.scale,
+      viewportHeight,
+      imageHeight,
+    );
+
+    preview.style.width = `${imageWidth}px`;
+    preview.style.height = `${imageHeight}px`;
+    preview.style.left = `${session.x}px`;
+    preview.style.top = `${session.y}px`;
+    viewport.classList.add("is-ready");
+    saveButton.disabled = false;
+  }
+
+  function finishCropSession() {
+    if (petPhotoCropSession) {
+      URL.revokeObjectURL(petPhotoCropSession.objectUrl);
+      petPhotoCropSession = null;
+    }
+    preview.removeAttribute("src");
+    viewport.classList.remove("is-ready");
+    saveButton.disabled = true;
+  }
+
+  function saveCroppedPhoto() {
+    const session = petPhotoCropSession;
+    if (!session || saveButton.disabled) return;
+
+    const viewportSize = viewport.clientWidth;
+    const sourceSize = viewportSize / session.scale;
+    const sourceX = Math.max(0, Math.min(
+      session.image.naturalWidth - sourceSize,
+      -session.x / session.scale,
+    ));
+    const sourceY = Math.max(0, Math.min(
+      session.image.naturalHeight - sourceSize,
+      -session.y / session.scale,
+    ));
+    const outputSize = Math.max(1, Math.round(sourceSize));
+    const canvas = document.createElement("canvas");
+    canvas.width = outputSize;
+    canvas.height = outputSize;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      showPetPhotoError(
+        new Error("The photo crop canvas context is unavailable."),
+        "写真を切り抜けませんでした。もう一度お試しください。",
+      );
+      return;
+    }
+
+    try {
+      context.fillStyle = "#fffaf0";
+      context.fillRect(0, 0, outputSize, outputSize);
+      context.drawImage(
+        session.image,
+        sourceX,
+        sourceY,
+        sourceSize,
+        sourceSize,
+        0,
+        0,
+        outputSize,
+        outputSize,
+      );
+      localStorage.setItem(
+        petPhotoStorageKey(session.type, session.index),
+        canvas.toDataURL("image/jpeg", 0.88),
+      );
+    } catch (error) {
+      showPetPhotoError(
+        error,
+        "写真を端末に保存できませんでした。ブラウザーの保存領域を確認してください。",
+      );
+      return;
+    }
+
+    session.rerender();
+    dialog.close();
+  }
+
+  preview.addEventListener("pointerdown", (event) => {
+    const session = petPhotoCropSession;
+    if (!session || event.button !== 0) return;
+    event.preventDefault();
+    session.pointerId = event.pointerId;
+    session.pointerStartX = event.clientX;
+    session.pointerStartY = event.clientY;
+    session.imageStartX = session.x;
+    session.imageStartY = session.y;
+    preview.setPointerCapture(event.pointerId);
+  });
+  preview.addEventListener("pointermove", (event) => {
+    const session = petPhotoCropSession;
+    if (!session || session.pointerId !== event.pointerId) return;
+    session.x = clampPosition(
+      session.imageStartX + event.clientX - session.pointerStartX,
+      viewport.clientWidth,
+      session.image.naturalWidth * session.scale,
+    );
+    session.y = clampPosition(
+      session.imageStartY + event.clientY - session.pointerStartY,
+      viewport.clientHeight,
+      session.image.naturalHeight * session.scale,
+    );
+    preview.style.left = `${session.x}px`;
+    preview.style.top = `${session.y}px`;
+  });
+  const stopDragging = (event) => {
+    if (petPhotoCropSession?.pointerId === event.pointerId) {
+      petPhotoCropSession.pointerId = null;
+    }
+  };
+  preview.addEventListener("pointerup", stopDragging);
+  preview.addEventListener("pointercancel", stopDragging);
+  zoomInput.addEventListener("input", updateCropLayout);
+  cancelButton.addEventListener("click", () => dialog.close());
+  saveButton.addEventListener("click", saveCroppedPhoto);
+  dialog.addEventListener("close", finishCropSession);
+  window.addEventListener("resize", updateCropLayout);
+
+  return {
+    open({ image, objectUrl, type, index, rerender }) {
+      petPhotoCropSession = { image, objectUrl, type, index, rerender, scale: 0 };
+      preview.src = objectUrl;
+      zoomInput.value = "1";
+      saveButton.disabled = true;
+      dialog.showModal();
+      const session = petPhotoCropSession;
+      requestAnimationFrame(() => {
+        if (petPhotoCropSession === session) updateCropLayout();
+      });
+    },
+  };
+}
+
+let petPhotoCropper;
+
+function handlePetPhotoInput(event, type, index, rerender) {
+  const input = event.target.closest("input[data-pet-photo-input]");
+  const file = input?.files?.[0];
+  if (input) input.value = "";
+  if (!file) return;
+  if (!file.type.startsWith("image/")) {
+    window.alert("画像ファイルを選択してください。");
+    return;
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  const image = new Image();
+  image.onerror = () => {
+    URL.revokeObjectURL(objectUrl);
+    showPetPhotoError(
+      new Error("The selected photo could not be decoded."),
+      "この画像形式を読み込めませんでした。別の画像を選んでください。",
+    );
+  };
+  image.onload = () => {
+    petPhotoCropper.open({ image, objectUrl, type, index, rerender });
+  };
+  image.src = objectUrl;
+}
+
+function renderPetPreferenceItems(items) {
+  if (!items.length) return '<p class="wild-animal-no-data">未設定</p>';
+  const chips = items
+    .map((item) => {
+      const name = escapePetHtml(item.name);
+      const nameLength = Math.max(1, Array.from(item.name).length);
+      if (!item.img) {
+        return `<span class="wild-animal-chip--noimg"><span class="food-chip-text" style="--food-chip-text-length:${nameLength};position:static;display:block;background:none;color:#5a4320;padding:0;">${name}</span></span>`;
+      }
+      return `<span class="food-chip" title="${name}">
+        <img class="food-chip-img" src="${escapePetHtml(item.img)}" alt="${name}" loading="lazy" onerror="this.closest('.food-chip').style.display='none'">
+        <span class="food-chip-text" style="--food-chip-text-length:${nameLength}">${name}</span>
+      </span>`;
+    })
+    .join("");
+  return `<div class="wild-animal-favorites">${chips}</div>`;
+}
+
+function renderPetBookSpreads(type, state, candidateCards, allItems) {
+  const index = type === "cat" ? activeCatIndex : activeDogIndex;
+  const defaultName = type === "cat" ? `猫${index + 1}` : `わんこ${index + 1}`;
+  const name = state.name || defaultName;
+  const photo = getPetPhoto(type, index);
+  const silhouette = `img/pets/${type}-silhouette.svg`;
+  const photoSource = escapePetHtml(photo || silhouette);
+  const favoriteNames = new Set(
+    type === "cat" ? state.favoriteFishNames || [] : state.favoriteFoodNames || [],
+  );
+  const pickyNames = new Set(
+    type === "cat" ? state.pickyFishNames || [] : state.pickyFoodNames || [],
+  );
+  const favorites = allItems.filter((item) => favoriteNames.has(item.name));
+  const picky = allItems.filter((item) => pickyNames.has(item.name));
+  const pageHtml = [
+    `<article class="pet-book-spread pet-book-spread--profile" data-pet-page="profile">
+      <section class="pet-book-page pet-book-page--left" aria-label="${escapePetHtml(name)}のプロフィール">
+        <h3 class="pet-profile-name" style="--card-name-length:${Array.from(name).length}">${escapePetHtml(name)}</h3>
+        <img class="pet-profile-image" src="${photoSource}" alt="${photo ? `${escapePetHtml(name)}の写真` : `${type === "cat" ? "猫" : "犬"}のシルエット`}">
+        <div class="pet-photo-actions">
+          <label class="pet-photo-select">
+            <span>${photo ? "写真を変更" : "写真を選ぶ"}</span>
+            <input type="file" accept="image/*" data-pet-photo-input aria-label="${photo ? "写真を変更" : "写真を選ぶ"}">
+          </label>
+          ${photo ? '<button type="button" class="pet-photo-delete" data-pet-photo-delete aria-label="端末に保存した写真を削除">写真を削除</button>' : ""}
+        </div>
+      </section>
+      <section class="pet-book-page pet-book-page--right" aria-label="好物と偏食">
+        <div class="card-location-group wild-animal-book-section">
+          <span class="card-location-heading">好物</span>
+          ${renderPetPreferenceItems(favorites)}
+        </div>
+        <div class="card-location-group wild-animal-book-section">
+          <span class="card-location-heading">偏食</span>
+          ${renderPetPreferenceItems(picky)}
+        </div>
+      </section>
+    </article>`,
+  ];
+
+  for (let start = 0; start < candidateCards.length; start += 8) {
+    const cards = candidateCards.slice(start, start + 8);
+    const leftCards = cards.slice(0, 4);
+    const rightCards = cards.slice(4);
+    const rangeLabel = (items, offset) =>
+      items.length
+        ? `候補 ${start + offset + 1}から${start + offset + items.length}`
+        : "候補なし";
+    pageHtml.push(
+      `<article class="pet-book-spread pet-book-spread--candidates" data-pet-page="candidates">
+        <section class="pet-book-page pet-book-page--left" aria-label="${rangeLabel(leftCards, 0)}">
+          <div class="pet-candidate-grid">${leftCards.join("")}</div>
+        </section>
+        <section class="pet-book-page pet-book-page--right" aria-label="${rangeLabel(rightCards, 4)}">
+          <div class="pet-candidate-grid">${rightCards.join("")}</div>
+        </section>
+      </article>`,
+    );
+  }
+  return pageHtml.join("");
+}
+
+function renderPetCandidateCard(item, type, state) {
+  const isCat = type === "cat";
+  const excludedNames = isCat
+    ? state.excludedFishNames || []
+    : state.excludedFoodNames || [];
+  const favoriteNames = isCat
+    ? state.favoriteFishNames || []
+    : state.favoriteFoodNames || [];
+  const pickyNames = isCat
+    ? state.pickyFishNames || []
+    : state.pickyFoodNames || [];
+  const isFavorite = favoriteNames.includes(item.name);
+  const isExcluded = excludedNames.includes(item.name);
+  const isPicky = pickyNames.includes(item.name);
+  const name = escapePetHtml(item.name);
+  const image = item.img ? `<img class="cat-fish-img" src="${escapePetHtml(item.img)}" alt="${name}" onerror="this.remove()">` : "";
+  const cardClass = [
+    "cat-fish-card",
+    isFavorite ? "cat-fish-card-favorite" : "",
+    !isFavorite && isPicky ? "cat-fish-card-picky" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  if (isCat) {
+    const fishData = fishingCreatures.find((fish) => fish.name === item.name);
+    const waterTags = [];
+    if (fishData?.places1?.includes("海")) waterTags.push("⚓ 海");
+    if (fishData?.places1?.includes("川")) waterTags.push("🛶 川");
+    if (fishData?.places1?.includes("湖")) waterTags.push("🦆 湖");
+    const waterBadge = waterTags.length
+      ? `<div class="fish-water-badge">${waterTags
+          .map((tag) => `<span class="fish-water-tag">${tag}</span>`)
+          .join("")}</div>`
+      : "";
+    return `<article class="${cardClass}">
+      ${waterBadge}${image}
+      <div class="cat-fish-name">${name}</div>
+      <div class="cat-fish-toggle-row">
+        <label class="cat-fish-toggle"><input type="checkbox" class="cat-fish-favorite-checkbox" data-fish-name="${name}" ${isFavorite ? "checked" : ""}>好物❤️</label>
+        <label class="cat-fish-toggle"><input type="checkbox" class="cat-fish-picky-checkbox" data-fish-name="${name}" ${isPicky ? "checked" : ""}>偏食🌀</label>
+        <label class="cat-fish-toggle"><input type="checkbox" class="cat-fish-exclude-checkbox" data-fish-name="${name}" ${isExcluded ? "checked" : ""}>普通</label>
+      </div>
+    </article>`;
+  }
+
+  return `<article class="${cardClass}">
+    ${image}
+    <div class="cat-fish-name">${name}</div>
+    <div class="cat-fish-toggle-row">
+      <label class="cat-fish-toggle"><input type="checkbox" class="dog-food-favorite-checkbox" data-food-name="${name}" ${isFavorite ? "checked" : ""}>好物❤️</label>
+      <label class="cat-fish-toggle"><input type="checkbox" class="dog-food-picky-checkbox" data-food-name="${name}" ${isPicky ? "checked" : ""}>偏食🌀</label>
+      <label class="cat-fish-toggle"><input type="checkbox" class="dog-food-exclude-checkbox" data-food-name="${name}" ${isExcluded ? "checked" : ""}>普通</label>
+    </div>
+  </article>`;
+}
+
 /** わんこの状態を localStorage に保存する */
 function saveDogState() {
   localStorage.setItem(
     PAGE_DOG_STORAGE_KEY,
-    JSON.stringify({ activeDogIndex, dogStates, showDog5ExcludedOnly }),
+    JSON.stringify({ activeDogIndex, dogStates, showDogNormalItems }),
   );
 }
 
@@ -4783,8 +5443,10 @@ function loadDogState() {
     ) {
       activeDogIndex = parsed.activeDogIndex;
     }
-    if (typeof parsed.showDog5ExcludedOnly === "boolean") {
-      showDog5ExcludedOnly = parsed.showDog5ExcludedOnly;
+    if (typeof parsed.showDogNormalItems === "boolean") {
+      showDogNormalItems = parsed.showDogNormalItems;
+    } else if (typeof parsed.showDog5ExcludedOnly === "boolean") {
+      showDogNormalItems = parsed.showDog5ExcludedOnly;
     }
   } catch {
     // パース失敗時はデフォルト状態を使用
@@ -4797,7 +5459,7 @@ function savePage3State() {
     PAGE3_STORAGE_KEY,
     JSON.stringify({
       activeCatIndex,
-      showCat5ExcludedOnly,
+      showCatNormalItems,
       catStates,
     }),
   );
@@ -4814,14 +5476,17 @@ function loadPage3State() {
   try {
     const parsed = JSON.parse(raw);
     const nextStates = createDefaultCatStates();
+    let migratedDefaultNames = false;
 
     if (Array.isArray(parsed.catStates)) {
       parsed.catStates.slice(0, CAT_SLOT_COUNT).forEach((cat, index) => {
         const defaultState = createDefaultCatState(index);
-        const name =
-          typeof cat?.name === "string" && cat.name.trim()
-            ? cat.name.trim().slice(0, 20)
-            : defaultState.name;
+        const storedName =
+          typeof cat?.name === "string" ? cat.name.trim().slice(0, 20) : "";
+        const oldDefaultName = `猫${index + 1}`;
+        const isOldDefaultName = storedName === oldDefaultName;
+        const name = storedName && !isOldDefaultName ? storedName : defaultState.name;
+        if (isOldDefaultName) migratedDefaultNames = true;
 
         const excludedFishNames = Array.isArray(cat?.excludedFishNames)
           ? cat.excludedFishNames
@@ -4873,9 +5538,13 @@ function loadPage3State() {
       activeCatIndex = parsed.activeCatIndex;
     }
 
-    if (typeof parsed.showCat5ExcludedOnly === "boolean") {
-      showCat5ExcludedOnly = parsed.showCat5ExcludedOnly;
+    if (typeof parsed.showCatNormalItems === "boolean") {
+      showCatNormalItems = parsed.showCatNormalItems;
+    } else if (typeof parsed.showCat5ExcludedOnly === "boolean") {
+      showCatNormalItems = parsed.showCat5ExcludedOnly;
     }
+
+    if (migratedDefaultNames) savePage3State();
   } catch (error) {
     console.warn("ページ3の状態ロードに失敗しました", error);
   }
@@ -4883,7 +5552,7 @@ function loadPage3State() {
 
 /**
  * 「好物じゃない表示」トグルのUI（テキスト・aria-pressed・クラス）を
- * showCat5ExcludedOnly 変数に合わせて更新する。
+ * showCatNormalItems 変数に合わせて更新する。
  */
 function updateCat5ExcludedToggleUi() {
   if (!cat5ExcludedToggleWrap || !cat5ExcludedToggle) return;
@@ -4892,13 +5561,13 @@ function updateCat5ExcludedToggleUi() {
   cat5ExcludedToggleWrap.setAttribute("aria-hidden", "false");
   cat5ExcludedToggle.disabled = false;
   cat5ExcludedToggle.classList.remove("is-disabled");
-  cat5ExcludedToggle.classList.toggle("active", showCat5ExcludedOnly);
-  cat5ExcludedToggle.setAttribute("aria-pressed", String(showCat5ExcludedOnly));
-  cat5ExcludedToggle.textContent = `普通表示 ${showCat5ExcludedOnly ? "ON" : "OFF"}`;
+  cat5ExcludedToggle.classList.toggle("active", showCatNormalItems);
+  cat5ExcludedToggle.setAttribute("aria-pressed", String(showCatNormalItems));
+  cat5ExcludedToggle.textContent = `普通表示 ${showCatNormalItems ? "ON" : "OFF"}`;
 }
 
 /** わんこの「普通表示」トグルのUI（テキスト・ aria-pressed ・class）を
- * showDog5ExcludedOnly 変数に合わせて更新する。
+ * showDogNormalItems 変数に合わせて更新する。
  */
 function updateDog5ExcludedToggleUi() {
   if (!dog5ExcludedToggleWrap || !dog5ExcludedToggle) return;
@@ -4906,18 +5575,21 @@ function updateDog5ExcludedToggleUi() {
   dog5ExcludedToggleWrap.setAttribute("aria-hidden", "false");
   dog5ExcludedToggle.disabled = false;
   dog5ExcludedToggle.classList.remove("is-disabled");
-  dog5ExcludedToggle.classList.toggle("active", showDog5ExcludedOnly);
-  dog5ExcludedToggle.setAttribute("aria-pressed", String(showDog5ExcludedOnly));
-  dog5ExcludedToggle.textContent = `普通表示 ${showDog5ExcludedOnly ? "ON" : "OFF"}`;
+  dog5ExcludedToggle.classList.toggle("active", showDogNormalItems);
+  dog5ExcludedToggle.setAttribute("aria-pressed", String(showDogNormalItems));
+  dog5ExcludedToggle.textContent = `普通表示 ${showDogNormalItems ? "ON" : "OFF"}`;
 }
 
 /** わんこタブのUI（アクティブ状態・ボタンテキスト）と名前入力欄を更新する */
+function setAnimalTabLabel(button, species, index) {
+  button.replaceChildren(species, document.createElement("br"), String(index + 1));
+}
+
 function updateDogTabsUi() {
   if (!dogTabsEl) return;
   dogTabsEl.querySelectorAll(".dog-tab").forEach((btn) => {
     const index = Number(btn.dataset.dogIndex || "0");
-    const state = dogStates[index] || createDefaultDogState(index);
-    btn.textContent = state.name || `わんこ${index + 1}`;
+    setAnimalTabLabel(btn, "犬", index);
     const isActive = index === activeDogIndex;
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-pressed", String(isActive));
@@ -4937,12 +5609,11 @@ function renderPageDogList() {
 
   const activeState = getActiveDogState();
   const excludedSet = new Set(activeState.excludedFoodNames || []);
-  const favoriteSet = new Set(activeState.favoriteFoodNames || []);
   const keyword = dogSearchInput?.value.trim().toLowerCase() || "";
 
-  let visibleFood = showDog5ExcludedOnly
-    ? normalDogCandidates.filter((food) => excludedSet.has(food.name))
-    : normalDogCandidates.filter((food) => !excludedSet.has(food.name));
+  let visibleFood = normalDogCandidates.filter(
+    (food) => showDogNormalItems || !excludedSet.has(food.name),
+  );
   if (keyword) {
     visibleFood = visibleFood.filter((food) =>
       food.name.toLowerCase().includes(keyword),
@@ -4950,47 +5621,25 @@ function renderPageDogList() {
   }
 
   if (dogVisibleCount) {
-    const label = showDog5ExcludedOnly ? "普通" : "候補";
-    dogVisibleCount.textContent = `${label}：${visibleFood.length}個`;
+    dogVisibleCount.textContent = `候補：${visibleFood.length}個`;
   }
 
-  if (visibleFood.length === 0) {
-    resultPageDog.innerHTML =
-      '<p class="cat-empty">表示できる食べ物がありません。</p>';
+  const candidateCards = visibleFood.map((food) =>
+    renderPetCandidateCard(food, "dog", activeState),
+  );
+  if (window.matchMedia("(orientation: landscape)").matches) {
+    resultPageDog.innerHTML = renderPetBookSpreads(
+      "dog",
+      activeState,
+      candidateCards,
+      normalDogCandidates,
+    );
     return;
   }
 
-  const pickySet = new Set(activeState.pickyFoodNames || []);
-  resultPageDog.innerHTML = visibleFood
-    .map((food) => {
-      const isFavorite = favoriteSet.has(food.name);
-      const isExcluded = excludedSet.has(food.name);
-      const isPicky = pickySet.has(food.name);
-      let cardClass = "cat-fish-card";
-      if (isFavorite) cardClass += " cat-fish-card-favorite";
-      else if (isPicky) cardClass += " cat-fish-card-picky";
-      return `
-      <article class="${cardClass}">
-        ${food.img ? `<img class="cat-fish-img" src="${food.img}" alt="${food.name}" onerror="this.remove()">` : ""}
-        <div class="cat-fish-name">${food.name}</div>
-        <div class="cat-fish-toggle-row">
-          <label class="cat-fish-toggle">
-            <input type="checkbox" class="dog-food-favorite-checkbox" data-food-name="${food.name}" ${isFavorite ? "checked" : ""}>
-            好物❤️
-          </label>
-          <label class="cat-fish-toggle">
-            <input type="checkbox" class="dog-food-picky-checkbox" data-food-name="${food.name}" ${isPicky ? "checked" : ""}>
-            偏食🌀
-          </label>
-          <label class="cat-fish-toggle">
-            <input type="checkbox" class="dog-food-exclude-checkbox" data-food-name="${food.name}" ${isExcluded ? "checked" : ""}>
-            普通
-          </label>
-        </div>
-      </article>
-    `;
-    })
-    .join("");
+  resultPageDog.innerHTML = candidateCards.length
+    ? candidateCards.join("")
+    : '<p class="cat-empty">表示できる食べ物がありません。</p>';
 }
 
 /**
@@ -5046,13 +5695,32 @@ function renderWildAnimalList() {
       animal.category === "イベント"
         ? `<span class="wild-animal-event-badge${grayed ? " ended" : ""}">イベント</span>`
         : "";
+    const bookStatus = animal.category === "イベント" ? "イベント" : "常設";
+    const habitatCategory = animal.habitatCategory || "—";
+    const habitatDetail = animal.habitatDetail || "—";
     return `
     <article class="wild-animal-card${grayed ? " grayed" : ""}">
       ${badge}
       ${animal.img ? `<img class="wild-animal-img" src="${animal.img}" alt="${animal.name}" onerror="this.style.display='none'">` : ""}
-      <div class="wild-animal-name">${animal.name}</div>
-      <div class="wild-animal-favorites">${favHtml}</div>
-      ${weatherHtml}
+      <div class="wild-animal-name-container">
+        <div class="wild-animal-name" style="--card-name-length:${Array.from(animal.name).length}">${animal.name}</div>
+        <div class="wild-animal-book-status">～${bookStatus}～</div>
+      </div>
+      <div class="wild-animal-book-details">
+        <div class="card-location-group wild-animal-book-section wild-animal-habitat">
+          <span class="card-location-heading">生息地域</span>
+          <span class="card-location-value">区分：${habitatCategory}</span>
+          <span class="card-location-value">詳細：${habitatDetail}</span>
+        </div>
+        <div class="card-location-group wild-animal-book-section">
+          <span class="card-location-heading">好物</span>
+          <div class="wild-animal-favorites">${favHtml}</div>
+        </div>
+        <div class="card-location-group wild-animal-book-section">
+          <span class="card-location-heading">好きな天気</span>
+          ${weatherHtml}
+        </div>
+      </div>
     </article>`;
   };
 
@@ -5091,8 +5759,7 @@ function updateCatTabsUi() {
 
   catTabsEl.querySelectorAll(".cat-tab").forEach((btn) => {
     const index = Number(btn.dataset.catIndex || "0");
-    const state = catStates[index] || createDefaultCatState(index);
-    btn.textContent = state.name || `猫${index + 1}`;
+    setAnimalTabLabel(btn, "猫", index);
     const isActive = index === activeCatIndex;
     btn.classList.toggle("active", isActive);
     btn.setAttribute("aria-pressed", String(isActive));
@@ -5107,7 +5774,7 @@ function updateCatTabsUi() {
 
 /**
  * アクティブなにゃんこのエサ候補魚リストを描画する。
- * 「好物じゃない表示ON」時は除外リストの魚のみ、OFFの時は除外されていない魚を表示する。
+ * 普通表示ONでは通常候補をすべて表示し、OFFでは「普通」設定の魚を除外する。
  * キーワード・場所・時間・天候フィルターも適用する。
  */
 function renderPage3FishList() {
@@ -5116,18 +5783,16 @@ function renderPage3FishList() {
 
   const activeState = getActiveCatState();
   const excludedSet = new Set(activeState.excludedFishNames || []);
-  const favoriteSet = new Set(activeState.favoriteFishNames || []);
-  const shouldShowExcludedOnly = showCat5ExcludedOnly;
-
-  const visibleFish = shouldShowExcludedOnly
-    ? normalFishCandidates.filter((fish) => excludedSet.has(fish.name))
-    : normalFishCandidates.filter((fish) => !excludedSet.has(fish.name));
+  const isBookView = window.matchMedia("(orientation: landscape)").matches;
+  const visibleFish = normalFishCandidates.filter(
+    (fish) => showCatNormalItems || !excludedSet.has(fish.name),
+  );
 
   const keyword = catSearchInput?.value.trim().toLowerCase() || "";
-  const catP1 = catPlace1Filter?.value || "";
-  const catP2 = catPlace2Filter?.value || "";
-  const catTime = catTimeFilter?.value || "";
-  const catWeather = catWeatherFilter?.value || "";
+  const catP1 = isBookView ? "" : catPlace1Filter?.value || "";
+  const catP2 = isBookView ? "" : catPlace2Filter?.value || "";
+  const catTime = isBookView ? "" : catTimeFilter?.value || "";
+  const catWeather = isBookView ? "" : catWeatherFilter?.value || "";
 
   let filteredFish = visibleFish;
   if (keyword)
@@ -5171,67 +5836,25 @@ function renderPage3FishList() {
   }
 
   if (catVisibleCount) {
-    const label = shouldShowExcludedOnly ? "普通" : "候補";
-    catVisibleCount.textContent = `${label}：${filteredFish.length}匹`;
+    catVisibleCount.textContent = `候補：${filteredFish.length}匹`;
   }
 
-  if (filteredFish.length === 0) {
-    resultPage3.innerHTML =
-      '<p class="cat-empty">表示できる魚がありません。</p>';
+  const candidateCards = filteredFish.map((fish) =>
+    renderPetCandidateCard(fish, "cat", activeState),
+  );
+  if (isBookView) {
+    resultPage3.innerHTML = renderPetBookSpreads(
+      "cat",
+      activeState,
+      candidateCards,
+      normalFishCandidates,
+    );
     return;
   }
 
-  const pickySet = new Set(activeState.pickyFishNames || []);
-  resultPage3.innerHTML = filteredFish
-    .map((fish) => {
-      const isFavorite = favoriteSet.has(fish.name);
-      const isExcluded = excludedSet.has(fish.name);
-      const isPicky = pickySet.has(fish.name);
-      const hasFishData = fishingCreatures.some((f) => f.name === fish.name);
-      const fishData = fishingCreatures.find((f) => f.name === fish.name);
-      const waterTags = [];
-      if (fishData?.places1?.includes("海"))
-        waterTags.push(
-          `<span class="fish-water-tag fish-water-tag--sea">⚓ 海</span>`,
-        );
-      if (fishData?.places1?.includes("川"))
-        waterTags.push(
-          `<span class="fish-water-tag fish-water-tag--river">🛶 川</span>`,
-        );
-      if (fishData?.places1?.includes("湖"))
-        waterTags.push(
-          `<span class="fish-water-tag fish-water-tag--lake">🦆 湖</span>`,
-        );
-      const waterBadge = waterTags.length
-        ? `<div class="fish-water-badge">${waterTags.join("")}</div>`
-        : "";
-      let cardClass = "cat-fish-card";
-      if (isFavorite) cardClass += " cat-fish-card-favorite";
-      else if (isPicky) cardClass += " cat-fish-card-picky";
-      return `
-      <article class="${cardClass}">
-        ${hasFishData ? '<span class="cat-fish-tap-badge">Tap</span>' : ""}
-        ${waterBadge}
-        ${fish.img ? `<img class="cat-fish-img" src="${fish.img}" alt="${fish.name}" onerror="this.remove()">` : ""}
-        <div class="cat-fish-name">${fish.name}</div>
-        <div class="cat-fish-toggle-row">
-          <label class="cat-fish-toggle">
-            <input type="checkbox" class="cat-fish-favorite-checkbox" data-fish-name="${fish.name}" ${isFavorite ? "checked" : ""}>
-            好物❤️
-          </label>
-          <label class="cat-fish-toggle">
-            <input type="checkbox" class="cat-fish-picky-checkbox" data-fish-name="${fish.name}" ${isPicky ? "checked" : ""}>
-            偏食🌀
-          </label>
-          <label class="cat-fish-toggle">
-            <input type="checkbox" class="cat-fish-exclude-checkbox" data-fish-name="${fish.name}" ${isExcluded ? "checked" : ""}>
-            普通
-          </label>
-        </div>
-      </article>
-    `;
-    })
-    .join("");
+  resultPage3.innerHTML = candidateCards.length
+    ? candidateCards.join("")
+    : '<p class="cat-empty">表示できる魚がありません。</p>';
 
   // チェックボックスの排他制御・状態保存は initPage3 の change イベント委任ハンドラで行う
 }
@@ -5378,7 +6001,7 @@ function initPage3() {
 
   if (cat5ExcludedToggle) {
     cat5ExcludedToggle.addEventListener("click", () => {
-      showCat5ExcludedOnly = !showCat5ExcludedOnly;
+      showCatNormalItems = !showCatNormalItems;
       updateCat5ExcludedToggleUi();
       renderPage3FishList();
       savePage3State();
@@ -5388,6 +6011,14 @@ function initPage3() {
   catNameInput.addEventListener("input", () => {
     const current = getActiveCatState();
     current.name = catNameInput.value.slice(0, 20);
+    const profileName = resultPage3.querySelector(".pet-profile-name");
+    if (profileName) {
+      profileName.textContent = current.name;
+      profileName.style.setProperty(
+        "--card-name-length",
+        String(Math.max(1, Array.from(current.name).length)),
+      );
+    }
     updateCatTabsUi();
     savePage3State();
   });
@@ -5401,10 +6032,11 @@ function initPage3() {
 
   catResetBtn.addEventListener("click", () => {
     showResetConfirm(
-      "リセットしますか？\nすべての除外・お気に入り設定が消えます。",
+      "この猫をリセットしますか？\n名前・好物・偏食・普通の設定と端末に保存した写真が消えます。元の写真ファイルは変更されません。",
       () => {
+        removePetPhoto("cat", activeCatIndex);
         const current = getActiveCatState();
-        current.name = `猫${activeCatIndex + 1}`;
+        current.name = `にゃんこ${activeCatIndex + 1}`;
         current.excludedFishNames = [];
         current.favoriteFishNames = [];
         current.pickyFishNames = [];
@@ -5417,6 +6049,16 @@ function initPage3() {
   });
 
   resultPage3.addEventListener("click", (event) => {
+    if (
+      handlePetPhotoDeleteClick(
+        event,
+        "cat",
+        activeCatIndex,
+        renderPage3FishList,
+      )
+    ) {
+      return;
+    }
     if (event.target.closest("label") || event.target.closest("input")) return;
     const card = event.target.closest(".cat-fish-card");
     if (!card) return;
@@ -5435,6 +6077,10 @@ function initPage3() {
 
   resultPage3.addEventListener("change", (event) => {
     const target = event.target;
+    if (target.closest?.("input[data-pet-photo-input]")) {
+      handlePetPhotoInput(event, "cat", activeCatIndex, renderPage3FishList);
+      return;
+    }
     if (
       !target.classList.contains("cat-fish-exclude-checkbox") &&
       !target.classList.contains("cat-fish-favorite-checkbox") &&
@@ -5531,7 +6177,7 @@ function initPageDog() {
 
   if (dog5ExcludedToggle) {
     dog5ExcludedToggle.addEventListener("click", () => {
-      showDog5ExcludedOnly = !showDog5ExcludedOnly;
+      showDogNormalItems = !showDogNormalItems;
       updateDog5ExcludedToggleUi();
       renderPageDogList();
       saveDogState();
@@ -5541,6 +6187,14 @@ function initPageDog() {
   dogNameInput.addEventListener("input", () => {
     const current = getActiveDogState();
     current.name = dogNameInput.value.slice(0, 20);
+    const profileName = resultPageDog.querySelector(".pet-profile-name");
+    if (profileName) {
+      profileName.textContent = current.name;
+      profileName.style.setProperty(
+        "--card-name-length",
+        String(Math.max(1, Array.from(current.name).length)),
+      );
+    }
     updateDogTabsUi();
     saveDogState();
   });
@@ -5563,8 +6217,9 @@ function initPageDog() {
 
   dogResetBtn.addEventListener("click", () => {
     showResetConfirm(
-      "リセットしますか？\nすべての除外・お気に入り設定が消えます。",
+      "このわんこをリセットしますか？\n名前・好物・偏食・普通の設定と端末に保存した写真が消えます。元の写真ファイルは変更されません。",
       () => {
+        removePetPhoto("dog", activeDogIndex);
         const current = getActiveDogState();
         current.name = `わんこ${activeDogIndex + 1}`;
         current.excludedFoodNames = [];
@@ -5578,8 +6233,21 @@ function initPageDog() {
     );
   });
 
+  resultPageDog.addEventListener("click", (event) => {
+    handlePetPhotoDeleteClick(
+      event,
+      "dog",
+      activeDogIndex,
+      renderPageDogList,
+    );
+  });
+
   resultPageDog.addEventListener("change", (event) => {
     const target = event.target;
+    if (target.closest?.("input[data-pet-photo-input]")) {
+      handlePetPhotoInput(event, "dog", activeDogIndex, renderPageDogList);
+      return;
+    }
     if (
       !target.classList.contains("dog-food-exclude-checkbox") &&
       !target.classList.contains("dog-food-favorite-checkbox") &&
@@ -5672,10 +6340,10 @@ function initAnimalStickyNameBar() {
     return animalTypeSelect ? animalTypeSelect.value : "cat";
   }
 
-  function getCurrentName() {
+  function getCurrentSlotLabel() {
     const type = getActiveAnimalType();
-    if (type === "cat") return getActiveCatState().name || "";
-    if (type === "dog") return getActiveDogState().name || "";
+    if (type === "cat") return `猫${activeCatIndex + 1}`;
+    if (type === "dog") return `犬${activeDogIndex + 1}`;
     return "";
   }
 
@@ -5686,7 +6354,7 @@ function initAnimalStickyNameBar() {
     return "";
   }
 
-  // バーの表示を更新する（visible=true のとき名前があれば表示）
+  // バーの表示を更新する（visible=true のとき選択中の番号を表示）
   function refreshBar(visible) {
     if (!pageCat || !pageCat.classList.contains("active")) {
       bar.hidden = true;
@@ -5697,9 +6365,9 @@ function initAnimalStickyNameBar() {
       bar.hidden = true;
       return;
     }
-    const name = getCurrentName();
-    if (visible && name) {
-      bar.textContent = getAnimalLabel() + " " + name;
+    const slotLabel = getCurrentSlotLabel();
+    if (visible && slotLabel) {
+      bar.textContent = getAnimalLabel() + " " + slotLabel;
       bar.hidden = false;
     } else {
       bar.hidden = true;
@@ -5728,29 +6396,6 @@ function initAnimalStickyNameBar() {
 
   if (catNameRow) observer.observe(catNameRow);
   if (dogNameRow) observer.observe(dogNameRow);
-
-  // 名前入力に合わせてバーのテキストをリアルタイム更新
-  catNameInput?.addEventListener("input", () => {
-    if (!bar.hidden) {
-      const name = getActiveCatState().name || "";
-      if (name) {
-        bar.textContent = "🐱 " + name;
-      } else {
-        bar.hidden = true;
-      }
-    }
-  });
-
-  dogNameInput?.addEventListener("input", () => {
-    if (!bar.hidden) {
-      const name = getActiveDogState().name || "";
-      if (name) {
-        bar.textContent = "🐶 " + name;
-      } else {
-        bar.hidden = true;
-      }
-    }
-  });
 
   // タブ切り替え時にバーのテキストを更新
   document.getElementById("catTabs")?.addEventListener("click", () => {
@@ -7959,6 +8604,7 @@ function populateLevelSelect(selectEl, dataArray) {
  * 3. 各ページを初期化してレンダリングを実行
  */
 function init() {
+  petPhotoCropper = setupPetPhotoCropper();
   setupZukanBook();
   setupBookCatalogPagers();
 

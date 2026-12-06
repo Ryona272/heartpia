@@ -355,11 +355,11 @@
         <div id="animalSection-cat">
           <section class="cat-controls" aria-label="猫の管理">
             <div id="catTabs" class="cat-tabs" role="tablist" aria-label="猫選択">
-              <button class="cat-tab active" data-cat-index="0" aria-pressed="true">猫1</button>
-              <button class="cat-tab" data-cat-index="1" aria-pressed="false">猫2</button>
-              <button class="cat-tab" data-cat-index="2" aria-pressed="false">猫3</button>
-              <button class="cat-tab" data-cat-index="3" aria-pressed="false">猫4</button>
-              <button class="cat-tab" data-cat-index="4" aria-pressed="false">猫5</button>
+              <button class="cat-tab active" data-cat-index="0" aria-pressed="true">猫<br>1</button>
+              <button class="cat-tab" data-cat-index="1" aria-pressed="false">猫<br>2</button>
+              <button class="cat-tab" data-cat-index="2" aria-pressed="false">猫<br>3</button>
+              <button class="cat-tab" data-cat-index="3" aria-pressed="false">猫<br>4</button>
+              <button class="cat-tab" data-cat-index="4" aria-pressed="false">猫<br>5</button>
             </div>
 
             <div id="cat5ExcludedToggleWrap" class="cat5-toggle-wrap" aria-live="polite">
@@ -418,9 +418,9 @@
         <div id="animalSection-dog" hidden>
           <section class="cat-controls" aria-label="わんこの管理">
             <div id="dogTabs" class="cat-tabs dog-tabs" role="tablist" aria-label="わんこ選択">
-              <button class="dog-tab active" data-dog-index="0" aria-pressed="true">わんこ1</button>
-              <button class="dog-tab" data-dog-index="1" aria-pressed="false">わんこ2</button>
-              <button class="dog-tab" data-dog-index="2" aria-pressed="false">わんこ3</button>
+              <button class="dog-tab active" data-dog-index="0" aria-pressed="true">犬<br>1</button>
+              <button class="dog-tab" data-dog-index="1" aria-pressed="false">犬<br>2</button>
+              <button class="dog-tab" data-dog-index="2" aria-pressed="false">犬<br>3</button>
             </div>
 
             <div id="dog5ExcludedToggleWrap" class="cat5-toggle-wrap" aria-live="polite">
@@ -644,6 +644,22 @@
     </nav>
 
     <button id="backToTop" aria-label="先頭に戻る" hidden>▲</button>
+
+    <dialog id="petPhotoCropDialog" class="pet-photo-crop-dialog" aria-labelledby="petPhotoCropTitle" aria-describedby="petPhotoCropHelp">
+      <h2 id="petPhotoCropTitle">写真を正方形に切り抜く</h2>
+      <p id="petPhotoCropHelp">画像をドラッグして位置を調整し、スライダーで拡大・縮小してください。</p>
+      <div class="pet-photo-crop-viewport" data-pet-crop-viewport>
+        <img class="pet-photo-crop-image" data-pet-crop-image alt="切り抜き位置のプレビュー" draggable="false">
+      </div>
+      <label class="pet-photo-crop-zoom">
+        拡大・縮小
+        <input type="range" min="1" max="3" step="0.01" value="1" data-pet-crop-zoom>
+      </label>
+      <div class="pet-photo-crop-actions">
+        <button type="button" data-pet-crop-cancel>キャンセル</button>
+        <button type="button" data-pet-crop-save disabled>この範囲で保存</button>
+      </div>
+    </dialog>
 
     <script>
       const assetVer = window.assetVer || Date.now();

@@ -120,9 +120,8 @@ let fullscreenToggleButton;
 let fullscreenTransitionPending = false;
 let fullscreenHint;
 let fullscreenHintTimer;
-const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set(["page-cat", "page-test"]);
+const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set(["page-test"]);
 const LANDSCAPE_ONLY_DISABLED_BOOK_KEYS = new Set([
-  "animals",
   "recommendations",
 ]);
 const bookControlPlaceholders = new Map();
@@ -213,47 +212,24 @@ async function toggleFullscreen() {
 
 document.addEventListener("fullscreenchange", syncFullscreenToggle);
 
+const makeBookControlGroup = (pageSelector, suffix) => [
+  `${pageSelector} .view-switch`,
+  `${pageSelector} .status-summary`,
+  `${pageSelector} .search-box`,
+  `${pageSelector} #filterToggleBtn${suffix}`,
+  `${pageSelector} #activeChips${suffix}`,
+  `${pageSelector} #filterPanel${suffix}`,
+];
+const zukanBookControls = makeBookControlGroup("#page-zukan", "1");
+const infoBookControls = makeBookControlGroup("#page-info", "2");
+const cleaningBookControls = makeBookControlGroup("#page-shell", "Shell");
+
 const BOOK_CONTROL_GROUPS = {
-  fish: [
-    "#page-zukan .view-switch",
-    "#page-zukan .status-summary",
-    "#page-zukan .search-box",
-    "#page-zukan #filterToggleBtn1",
-    "#page-zukan #activeChips1",
-    "#page-zukan #filterPanel1",
-  ],
-  insect: [
-    "#page-zukan .view-switch",
-    "#page-zukan .status-summary",
-    "#page-zukan .search-box",
-    "#page-zukan #filterToggleBtn1",
-    "#page-zukan #activeChips1",
-    "#page-zukan #filterPanel1",
-  ],
-  bird: [
-    "#page-zukan .view-switch",
-    "#page-zukan .status-summary",
-    "#page-zukan .search-box",
-    "#page-zukan #filterToggleBtn1",
-    "#page-zukan #activeChips1",
-    "#page-zukan #filterPanel1",
-  ],
-  gardening: [
-    "#page-info .view-switch",
-    "#page-info .status-summary",
-    "#page-info .search-box",
-    "#page-info #filterToggleBtn2",
-    "#page-info #activeChips2",
-    "#page-info #filterPanel2",
-  ],
-  cooking: [
-    "#page-info .view-switch",
-    "#page-info .status-summary",
-    "#page-info .search-box",
-    "#page-info #filterToggleBtn2",
-    "#page-info #activeChips2",
-    "#page-info #filterPanel2",
-  ],
+  fish: zukanBookControls,
+  insect: zukanBookControls,
+  bird: zukanBookControls,
+  gardening: infoBookControls,
+  cooking: infoBookControls,
   animals: [
     "#page-cat > .animal-type-selector",
     "#animalSection-cat > .cat-controls",
@@ -265,14 +241,7 @@ const BOOK_CONTROL_GROUPS = {
     "#page-test .test-hobby-filter-row",
     "#page-test .library-book-column-left > .controls",
   ],
-  cleaning: [
-    "#page-shell .view-switch",
-    "#page-shell .status-summary",
-    "#page-shell .search-box",
-    "#page-shell #filterToggleBtnShell",
-    "#page-shell #activeChipsShell",
-    "#page-shell #filterPanelShell",
-  ],
+  cleaning: cleaningBookControls,
   settings: [],
 };
 
@@ -431,22 +400,6 @@ function setupBookShelfOrientation() {
   }
 }
 
-function updateFilterBadge(toggleBtnId, count) {
-  const button = document.getElementById(toggleBtnId);
-  if (!button) return;
-  let badge = button.querySelector(".filter-badge");
-  if (count > 0) {
-    if (!badge) {
-      badge = document.createElement("span");
-      badge.className = "filter-badge";
-      button.insertBefore(badge, button.querySelector(".filter-chevron"));
-    }
-    badge.textContent = String(count);
-  } else if (badge) {
-    badge.remove();
-  }
-}
-
 function groupByRow(defs) {
   return defs.reduce((acc, p) => {
     const r = p.row || 1;
@@ -531,12 +484,24 @@ function buildBookShelf() {
   document
     .getElementById("animalTypeSelect")
     ?.addEventListener("change", syncAnimalBookControls);
+  document.addEventListener("heartpia:petbook-pagechange", syncAnimalBookControls);
 }
 
 function restoreBookControls() {
   for (const [node, placeholder] of bookControlPlaceholders) {
     if (placeholder.isConnected) placeholder.before(node);
   }
+  document
+    .querySelectorAll(".cat-controls")
+    .forEach((group) => {
+      group
+        .querySelectorAll(
+          ".cat-name-row, .cat5-toggle-wrap, .cat-search-row, .cat-filter-controls, #resetFilterBtnCat, #resetFilterBtnDog, #catVisibleCount, #dogVisibleCount",
+        )
+        .forEach((element) => {
+          element.hidden = false;
+        });
+    });
   [
     ["#page-zukan .zukan-search-box", "resetFilterBtn"],
     ["#page-info .search-box", "resetFilterBtnPage2"],
@@ -575,6 +540,7 @@ function moveBookResetFilterButtonToHeader(bookKey) {
 function showBookShelfList() {
   restoreBookControls();
   if (bookShelfControls) bookShelfControls.replaceChildren();
+  if (bookShelfHeader) delete bookShelfHeader.dataset.bookId;
   if (bookShelfHome) bookShelfHome.hidden = false;
   if (bookShelfDetail) bookShelfDetail.hidden = true;
   const shelf = document.getElementById("bookShelf");
@@ -586,7 +552,15 @@ function showBookShelfConditions(book) {
   restoreBookControls();
   bookShelfControls.replaceChildren();
   bookShelfControls.dataset.bookId = book.key;
+  bookShelfHeader.dataset.bookId = book.key;
   bookShelfDetailTitle.textContent = book.label;
+
+  const animalControlsPanel =
+    book.key === "animals" ? document.createElement("div") : null;
+  if (animalControlsPanel) {
+    animalControlsPanel.className = "animal-controls-panel";
+    bookShelfControls.appendChild(animalControlsPanel);
+  }
 
   const entries = BOOK_CONTROL_GROUPS[book.key] || [];
   entries.forEach((selector) => {
@@ -594,16 +568,18 @@ function showBookShelfConditions(book) {
     if (!node) return;
     if (book.key === "animals" && selector.includes("animalSection-")) {
       const kind = selector.includes("animalSection-cat") ? "cat" : "dog";
-      let group = bookShelfControls.querySelector(
+      let group = animalControlsPanel.querySelector(
         `[data-animal-controls="${kind}"]`,
       );
       if (!group) {
         group = document.createElement("div");
         group.className = "book-shelf-control-group";
         group.dataset.animalControls = kind;
-        bookShelfControls.appendChild(group);
+        animalControlsPanel.appendChild(group);
       }
       group.appendChild(node);
+    } else if (animalControlsPanel) {
+      animalControlsPanel.appendChild(node);
     } else {
       bookShelfControls.appendChild(node);
     }
@@ -633,10 +609,37 @@ function showBookShelfConditions(book) {
 
 function syncAnimalBookControls() {
   const activeType = document.getElementById("animalTypeSelect")?.value;
+  const animalPage = document.getElementById("page-cat");
+  if (animalPage && activeType) {
+    animalPage.dataset.activeAnimalType = activeType;
+  }
   bookShelfControls
     ?.querySelectorAll("[data-animal-controls]")
     .forEach((group) => {
       group.hidden = group.dataset.animalControls !== activeType;
+      if (group.dataset.animalControls !== activeType) return;
+
+      const isCandidatePage =
+        animalPage?.dataset.petPageMode === "candidates";
+      const nameRow = group.querySelector(".cat-name-row");
+      const normalToggle = group.querySelector(".cat5-toggle-wrap");
+      const searchRow = group.querySelector(".cat-search-row");
+      const filterControls = group.querySelector(".cat-filter-controls");
+      const resetSearch = group.querySelector(
+        "#resetFilterBtnCat, #resetFilterBtnDog",
+      );
+      const visibleCount = group.querySelector(
+        "#catVisibleCount, #dogVisibleCount",
+      );
+
+      if (activeType === "cat" || activeType === "dog") {
+        if (nameRow) nameRow.hidden = isCandidatePage;
+        if (normalToggle) normalToggle.hidden = !isCandidatePage;
+        if (searchRow) searchRow.hidden = !isCandidatePage;
+        if (filterControls) filterControls.hidden = true;
+        if (resetSearch) resetSearch.hidden = true;
+        if (visibleCount) visibleCount.hidden = true;
+      }
     });
 }
 
@@ -813,7 +816,12 @@ document.addEventListener("click", () => {
 function switchTab(target, bookKey) {
   // 対象ページの row に合わせナビ行を切り替える
   const def = PAGE_DEFS.find((p) => p.id === target);
-  const requestedBook = BOOK_DEFS.find((item) => item.key === bookKey);
+  const requestedBook = BOOK_DEFS.find(
+    (item) =>
+      item.key ===
+      (bookKey ||
+        (isLandscapeBookView() && target === "page-cat" ? "animals" : null)),
+  );
   if (def?.disabled || requestedBook?.disabled) return;
   const book = isLandscapeBookView()
     ? requestedBook
