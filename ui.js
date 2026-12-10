@@ -1098,11 +1098,13 @@ document.addEventListener("pointercancel", () => {
     true,
   );
 
-  function scrollToCard(selector, delay) {
+  function revealCardInBook(resultId, name, delay) {
     setTimeout(
       () => {
-        const card = document.querySelector(selector);
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        const resultRoot = document.getElementById(resultId);
+        resultRoot?.dispatchEvent(
+          new CustomEvent("heartpia:reveal-card", { detail: { name } }),
+        );
       },
       delay != null ? delay : 80,
     );
@@ -1141,7 +1143,11 @@ document.addEventListener("pointercancel", () => {
       }
       if (typeof fishSubFilter !== "undefined" && fishSubFilter)
         fishSubFilter.value = "";
-      seasonFilter.value = "normal";
+      seasonFilter.value = "";
+      if (eventnameFilter) {
+        eventnameFilter.value = "";
+        eventnameFilter.style.visibility = "hidden";
+      }
 
       place1Filter.value = p1;
       updatePlace2Options();
@@ -1150,30 +1156,40 @@ document.addEventListener("pointercancel", () => {
       weatherFilter.value = weather;
 
       // ★5/マスターOFFで対象カードが非表示にならないようONにする
+      showAcquired = true;
       showFiveStar = true;
       showMaster = true;
       updateToggleButtons();
       filterCreatures();
 
       // カードへスクロール（setTimeout でレイアウト確定を待つ）
-      const sel = `.card-flip[data-name="${CSS.escape(name)}"]`;
-      scrollToCard(sel);
+      revealCardInBook("result", name);
     } else if (isShell) {
       // 海洋清掃ページへ：検索・キーワードをリセットして対象カードへスクロール
       if (searchInputShell) searchInputShell.value = "";
+      if (timeFilterShell)
+        timeFilterShell.value = document.getElementById("testTime").value;
+      if (weatherFilterShell)
+        weatherFilterShell.value = document.getElementById("testWeather").value;
 
       // ★5/マスターOFFで対象カードが非表示にならないようONにする
+      showAcquiredShell = true;
       showFiveStarShell = true;
       showMasterShell = true;
       updateToggleButtonsShell();
       filterShell();
 
-      const sel = `#resultShell .card-flip[data-name="${CSS.escape(name)}"]`;
-      scrollToCard(sel);
+      revealCardInBook("resultShell", name);
     } else {
       // 園芸・料理ページへ：趣味フィルターをセットして対象カードへスクロール
       searchInputPage2.value = "";
-      seasonFilterPage2.value = "normal";
+      if (ingredientSearchInputPage2) ingredientSearchInputPage2.value = "";
+      seasonFilterPage2.value = "";
+      if (eventnameFilterPage2) {
+        eventnameFilterPage2.value = "";
+        eventnameFilterPage2.style.visibility = "hidden";
+      }
+      hobbyModeFilterPage2.value = "";
       const hobbyVal = ["園芸", "料理", "採取・販売"].includes(hobby)
         ? landscapeBookQuery.matches && hobby === "採取・販売"
           ? "料理"
@@ -1182,13 +1198,13 @@ document.addEventListener("pointercancel", () => {
       document.getElementById("hobbyFilterPage2").value = hobbyVal;
 
       // ★5/マスターOFFで対象カードが非表示にならないようONにする
+      showAcquiredPage2 = true;
       showFiveStarPage2 = true;
       showMasterPage2 = true;
       updateToggleButtonsPage2();
       filterAndRenderPage2();
 
-      const sel = `#resultPage2 .card-flip[data-name="${CSS.escape(name)}"]`;
-      scrollToCard(sel);
+      revealCardInBook("resultPage2", name);
     }
   }
 })();

@@ -1416,6 +1416,25 @@ function setupBookCatalogPagers() {
       syncPetBookPage();
     };
 
+    resultRoot.addEventListener("heartpia:reveal-card", (event) => {
+      const name = event.detail?.name;
+      if (typeof name !== "string") return;
+
+      update();
+      if (landscapeQuery.matches) {
+        const pageIndex = pages.findIndex((page) =>
+          page.cards.some((card) => card.dataset.name === name),
+        );
+        if (pageIndex < 0) return;
+        currentPage = pageIndex;
+        update();
+      }
+
+      const card = cardsIn(resultRoot).find(
+        (item) => item.dataset.name === name && !item.hidden,
+      );
+      card?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     const clearPageTurn = () => {
       if (!activePageTurn) return;
       window.clearTimeout(activePageTurn.fallbackTimer);
