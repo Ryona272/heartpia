@@ -6,13 +6,15 @@ param(
   [Parameter(Mandatory)] [string]$Name,
   [string]$OutDir = (Join-Path $PSScriptRoot '..\img\cooking'),
   [int]$Margin = 20,
-  [int]$Threshold = 40
+  [int]$Threshold = 40,
+  [int]$RightBound = 1300
 )
 Add-Type -AssemblyName System.Drawing
 $bmp = [System.Drawing.Bitmap]::FromFile($Source)
 try {
   # 右側の矢印ボタンは別の塊として除外する(スクショ幅で位置が変わるため、最長の連続列=料理を採用)
-  $x0 = 700; $x1 = [Math]::Min($bmp.Width - 1, 1300); $y0 = 180; $y1 = 600
+  # 右端UIが料理検出へ混ざる場合はRightBoundを下げて除外する。
+  $x0 = 700; $x1 = [Math]::Min($bmp.Width - 1, $RightBound); $y0 = 180; $y1 = 600
   $bg = $bmp.GetPixel($x0, $y0)
   $isFg = { param($p) ([Math]::Abs($p.R - $bg.R) + [Math]::Abs($p.G - $bg.G) + [Math]::Abs($p.B - $bg.B)) -gt $Threshold }
   $colHas = New-Object bool[] ($x1 + 1)

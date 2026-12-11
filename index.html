@@ -121,20 +121,7 @@
 
         <section class="controls filter-panel" id="filterPanel1" aria-label="フィルター" hidden>
           <div class="test-level-row">
-            <span class="test-level-label bio-hobby-level-control">趣味Lv：</span>
             <div class="test-level-items">
-              <div class="test-level-item bio-hobby-level-control">
-                <label for="bioLevelFish">釣り🐟</label>
-                <select id="bioLevelFish"></select>
-              </div>
-              <div class="test-level-item bio-hobby-level-control">
-                <label for="bioLevelInsect">虫捕り🐛</label>
-                <select id="bioLevelInsect"></select>
-              </div>
-              <div class="test-level-item bio-hobby-level-control">
-                <label for="bioLevelBird">野鳥観察🐦</label>
-                <select id="bioLevelBird"></select>
-              </div>
               <div class="test-level-item">
                 <label for="hobbyFilter">趣味：</label>
                 <div class="hobby-filter-selects">
@@ -150,7 +137,7 @@
           </div>
           <div class="controls-season-row">
             <div class="season-filter-wrap">
-              <label for="seasonFilter">シーズン</label>
+              <label for="seasonFilter">シーズン：</label>
               <select id="seasonFilter">
                 <option value="">すべて</option>
               </select>
@@ -159,12 +146,24 @@
               </select>
               <div id="eventnameFilterWrap" hidden style="display:none"></div>
             </div>
+            <div id="creatureLevelFish" class="book-level-control">
+              <label for="bioLevelFish">趣味Lv：</label>
+              <select id="bioLevelFish"></select>
+            </div>
+            <div id="creatureLevelInsect" class="book-level-control">
+              <label for="bioLevelInsect">趣味Lv：</label>
+              <select id="bioLevelInsect"></select>
+            </div>
+            <div id="creatureLevelBird" class="book-level-control">
+              <label for="bioLevelBird">趣味Lv：</label>
+              <select id="bioLevelBird"></select>
+            </div>
             <div>
-              <label for="timeFilter">時間</label>
+              <label for="timeFilter">時間：</label>
               <select id="timeFilter"></select>
             </div>
             <div>
-              <label for="weatherFilter">天候</label>
+              <label for="weatherFilter">天候：</label>
               <select id="weatherFilter">
                 <option value="">すべて</option>
                 <option value="all_three">晴れ , 雨(雪) , 虹</option>
@@ -179,15 +178,21 @@
           </div>
           <div class="controls-place-row">
             <div class="place-filter-control">
-              <label for="place1Filter">場所1</label>
+              <label class="place-filter-label" for="place1Filter"><span class="place-filter-label-region">地域</span><span class="place-filter-label-part">区分</span><span class="place-filter-label-colon">：</span></label>
               <select id="place1Filter"></select>
             </div>
             <div class="place-filter-control">
-              <label for="place2Filter">場所2</label>
+              <label class="place-filter-label" for="place2Filter"><span class="place-filter-label-region">地域</span><span class="place-filter-label-part">詳細</span><span class="place-filter-label-colon">：</span></label>
               <select id="place2Filter"></select>
             </div>
           </div>
         </section>
+        <nav id="pageJumpCreatures" class="catalog-page-jump" aria-label="ページ移動" hidden>
+          <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+          <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+          <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+          <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+        </nav>
 
             </section>
             <section id="zukanCardsPage" class="zukan-book-page zukan-cards-page">
@@ -280,16 +285,7 @@
 
         <section class="controls controls-page2 filter-panel" id="filterPanel2" aria-label="ページ2フィルター" hidden>
           <div class="test-level-row">
-            <span class="test-level-label">趣味Lv：</span>
             <div class="test-level-items">
-              <div class="test-level-item">
-                <label for="userLevelGardenPage2">園芸🌿</label>
-                <select id="userLevelGardenPage2"></select>
-              </div>
-              <div class="test-level-item">
-                <label for="userLevelCookingPage2">料理🍳</label>
-                <select id="userLevelCookingPage2"></select>
-              </div>
               <div class="test-level-item">
                 <label for="hobbyFilterPage2">趣味：</label>
                 <div class="page2-hobby-selects">
@@ -307,7 +303,7 @@
           <div id="eventnameFilterPage2Wrap" hidden style="display:none"></div>
 
           <div class="page2-season-sort-row">
-            <div>
+            <div class="page2-season-control">
               <label for="seasonFilterPage2">シーズン：</label>
               <div class="page2-season-selects">
                 <select id="seasonFilterPage2">
@@ -318,14 +314,43 @@
                 </select>
               </div>
             </div>
+            <div id="gardenBookLevelControl" class="page2-book-level-control">
+              <label for="userLevelGardenPage2">趣味Lv：</label>
+              <select id="userLevelGardenPage2"></select>
+            </div>
+            <div id="cookingBookLevelControl" class="page2-book-level-control">
+              <label for="userLevelCookingPage2">趣味Lv：</label>
+              <select id="userLevelCookingPage2"></select>
+            </div>
           </div>
-          <div class="page2-subtype-row">
+          <div id="legacyPage2SubtypeRow" class="page2-subtype-row">
             <label for="hobbyModeFilterPage2">種類：</label>
             <select id="hobbyModeFilterPage2" aria-label="表示種別">
               <option value="">すべて</option>
             </select>
           </div>
+          <div id="cookingTypeFilterRowPage2" class="page2-cooking-type-row" aria-label="料理図鑑の種類フィルター">
+            <div class="page2-cooking-type-item">
+              <label for="cookingTypeCategoryPage2">種類区分：</label>
+              <select id="cookingTypeCategoryPage2" aria-label="種類区分">
+                <option value="料理">料理</option>
+                <option value="食材">食材</option>
+              </select>
+            </div>
+            <div class="page2-cooking-type-item">
+              <label for="cookingTypeDetailPage2">種類詳細：</label>
+              <select id="cookingTypeDetailPage2" aria-label="種類詳細">
+                <option value="">すべて</option>
+              </select>
+            </div>
+          </div>
         </section>
+        <nav id="pageJumpPage2" class="catalog-page-jump" aria-label="ページ移動" hidden>
+          <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+          <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+          <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+          <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+        </nav>
           </div>
           <div class="library-book-column library-book-column-right">
             <section id="resultPage2" class="result" aria-live="polite"></section>
@@ -350,6 +375,12 @@
             <option value="wild">野生動物</option>
           </select>
         </div>
+        <nav id="pageJumpWild" class="catalog-page-jump" aria-label="野生動物図鑑のページ移動" hidden>
+          <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+          <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+          <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+          <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+        </nav>
 
         <!-- にゃんこセクション -->
         <div id="animalSection-cat">
@@ -385,12 +416,14 @@
 
             <div class="controls cat-filter-controls">
               <div class="controls-place-row">
-                <label for="catPlace1Filter">場所1：</label>
-                <select id="catPlace1Filter"><option value="">すべて</option></select>
-              </div>
-              <div>
-                <label for="catPlace2Filter">場所2：</label>
-                <select id="catPlace2Filter"><option value="">すべて</option></select>
+                <div class="place-filter-control">
+                  <label class="place-filter-label" for="catPlace1Filter"><span class="place-filter-label-region">地域</span><span class="place-filter-label-part">区分</span><span class="place-filter-label-colon">：</span></label>
+                  <select id="catPlace1Filter"><option value="">すべて</option></select>
+                </div>
+                <div class="place-filter-control">
+                  <label class="place-filter-label" for="catPlace2Filter"><span class="place-filter-label-region">地域</span><span class="place-filter-label-part">詳細</span><span class="place-filter-label-colon">：</span></label>
+                  <select id="catPlace2Filter"><option value="">すべて</option></select>
+                </div>
               </div>
               <div>
                 <label for="catTimeFilter">時間：</label>
@@ -411,6 +444,12 @@
               </div>
             </div>
           </section>
+          <nav id="pageJumpCat" class="catalog-page-jump" aria-label="猫図鑑のページ移動" hidden>
+            <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+            <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+            <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+            <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+          </nav>
           <section id="resultPage3" class="cat-fish-grid" aria-live="polite"></section>
         </div>
 
@@ -443,6 +482,12 @@
               <button id="resetFilterBtnDog" type="button" class="reset-filter-btn">検索リセット</button>
             </div>
           </section>
+          <nav id="pageJumpDog" class="catalog-page-jump" aria-label="犬図鑑のページ移動" hidden>
+            <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+            <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+            <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+            <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+          </nav>
           <section id="resultPageDog" class="cat-fish-grid" aria-live="polite"></section>
         </div>
 
@@ -453,70 +498,105 @@
       </section>
 
       <!-- ▼ おすすめページ -->
-      <section id="page-test" data-page-id="test" class="page" aria-labelledby="test-title">
+      <section id="page-test" data-page-id="test" class="page recommend-empty" aria-labelledby="test-title">
         <div class="library-book-spread">
           <div class="library-book-column library-book-column-left">
+            <p class="recommend-empty-message test-placeholder" aria-live="polite">目的を選ぶと提案が表示されます。</p>
             <h2 id="test-title">おすすめ</h2>
-            <p class="test-desc">今の状況と目的を選ぶと、おすすめの行動を提案します。</p>
-
-        <div class="test-goal-row" role="group" aria-label="目的を選択">
-          <span class="test-goal-label">目的：</span>
-          <button type="button" class="test-goal-btn filter-toggle" data-goal="whatnow" aria-pressed="false">何をしよう？</button>
-          <button type="button" class="test-goal-btn filter-toggle" data-goal="money" aria-pressed="false">お金を稼ぐ</button>
-          <button type="button" class="test-goal-btn filter-toggle" data-goal="collect" aria-pressed="false">コレクション完成</button>
-          <button type="button" class="test-goal-btn filter-toggle" data-goal="star5" aria-pressed="false">★5のコンプ</button>
-          <button type="button" class="test-goal-btn filter-toggle" data-goal="master" aria-pressed="false">マスターコンプ</button>
-          <button type="button" class="test-goal-btn filter-toggle" data-goal="cat" aria-pressed="false">にゃんこのエサ</button>
-        </div>
-
-        <div class="test-hobby-filter-row" role="group" aria-label="表示する趣味を選択">
-          <button type="button" class="test-hobby-btn hobby-fishing active" data-hobby="釣り" aria-pressed="true">魚</button>
-          <button type="button" class="test-hobby-btn hobby-insect active" data-hobby="虫捕り" aria-pressed="true">虫</button>
-          <button type="button" class="test-hobby-btn hobby-bird active" data-hobby="野鳥観察" aria-pressed="true">鳥</button>
-          <button type="button" class="test-hobby-btn hobby-gardening active" data-hobby="園芸" aria-pressed="true">園芸</button>
-          <button type="button" class="test-hobby-btn hobby-cooking active" data-hobby="料理" aria-pressed="true">料理</button>
-          <button type="button" class="test-hobby-btn hobby-cleaning active" data-hobby="海洋清掃" aria-pressed="true">清掃</button>
-        </div>
-
-        <section class="controls" aria-label="現在の状況">
-          <div class="test-time-weather">
-            <div>
-              <label for="testPlace1">場所1：</label>
-              <select id="testPlace1"><option value="">指定なし</option></select>
-            </div>
-            <div>
-              <label for="testPlace2">場所2：</label>
-              <select id="testPlace2"><option value="">指定なし</option></select>
-            </div>
-            <div>
-              <label for="testTime">時間帯：</label>
-              <select id="testTime">
-                <option value="">指定なし</option>
-                <option value="00-06">00:00〜06:00</option>
-                <option value="06-12">06:00〜12:00</option>
-                <option value="12-18">12:00〜18:00</option>
-                <option value="18-00">18:00〜00:00</option>
-              </select>
-            </div>
-            <div>
-              <label for="testWeather">天気：</label>
-              <select id="testWeather">
-                <option value="">指定なし</option>
-                <option value="all_three">晴れ , 雨(雪) , 虹</option>
-                <option value="exclude_sunny">雨(雪) , 虹</option>
-                <option value="exclude_rain">晴れ , 虹</option>
-                <option value="rainbow_only">虹のみ</option>
-                <option value="include_sunny">今 晴れ</option>
-                <option value="include_rain">今 雨or雪</option>
-                <option value="include_rainbow">今 虹</option>
-              </select>
-            </div>
-          </div>
-        </section>
+            <section class="controls recommend-controls" aria-label="おすすめ条件">
+              <div class="controls-season-row">
+                <div>
+                  <label for="testGoalSelect">目的：</label>
+                  <select id="testGoalSelect">
+                    <option value="collect" selected>獲得コンプ</option>
+                    <option value="star5">★５コンプ</option>
+                    <option value="master">マスターコンプ</option>
+                    <option value="money" disabled>お金を稼ぐ</option>
+                    <option value="cat" disabled>にゃんこのエサ</option>
+                    <option value="dog" disabled>わんこのエサ</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="testSortSelect">ソート：</label>
+                  <select id="testSortSelect">
+                    <option value="catalog" selected>図鑑順</option>
+                    <option value="easy">出現条件-易</option>
+                    <option value="hard">出現条件-難</option>
+                  </select>
+                </div>
+              </div>
+              <div class="controls-season-row recommend-hobby-season-row">
+                <div>
+                  <label for="testHobbySelect">趣味：</label>
+                  <select id="testHobbySelect">
+                    <option value="釣り">釣り</option>
+                    <option value="虫捕り">虫捕り</option>
+                    <option value="野鳥観察">野鳥観察</option>
+                    <option value="園芸">園芸</option>
+                    <option value="料理">料理</option>
+                    <option value="海洋清掃">海洋清掃</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="testSeasonSelect">シーズン：</label>
+                  <div class="page2-season-selects">
+                    <select id="testSeasonSelect">
+                      <option value="">すべて</option>
+                    </select>
+                    <select id="testEventSelect" aria-label="イベント絞り込み" hidden>
+                      <option value="">すべて</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="controls-season-row">
+                <div>
+                  <label for="testTime">時間：</label>
+                  <select id="testTime">
+                    <option value="">指定なし</option>
+                    <option value="00-06">00:00〜06:00</option>
+                    <option value="06-12">06:00〜12:00</option>
+                    <option value="12-18">12:00〜18:00</option>
+                    <option value="18-00">18:00〜00:00</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="testWeather">天候：</label>
+                  <select id="testWeather">
+                    <option value="">指定なし</option>
+                    <option value="all_three">晴れ , 雨(雪) , 虹</option>
+                    <option value="exclude_sunny">雨(雪) , 虹</option>
+                    <option value="exclude_rain">晴れ , 虹</option>
+                    <option value="rainbow_only">虹のみ</option>
+                    <option value="include_sunny">今 晴れ</option>
+                    <option value="include_rain">今 雨or雪</option>
+                    <option value="include_rainbow">今 虹</option>
+                  </select>
+                </div>
+              </div>
+              <div class="controls-place-row">
+                <div class="place-filter-control">
+                  <label class="place-filter-label" for="testPlace1"><span class="place-filter-label-region">地域</span><span class="place-filter-label-part">区分</span><span class="place-filter-label-colon">：</span></label>
+                  <select id="testPlace1"><option value="">指定なし</option></select>
+                </div>
+                <div class="place-filter-control">
+                  <label class="place-filter-label" for="testPlace2"><span class="place-filter-label-region">地域</span><span class="place-filter-label-part">詳細</span><span class="place-filter-label-colon">：</span></label>
+                  <select id="testPlace2"><option value="">指定なし</option></select>
+                </div>
+              </div>
+              <button id="resetFilterBtnTest" class="reset-filter-btn" type="button">条件リセット</button>
+            </section>
+            <nav id="pageJumpRecommendations" class="catalog-page-jump" aria-label="おすすめ図鑑のページ移動" hidden>
+              <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+              <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+              <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+              <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+            </nav>
           </div>
           <div class="library-book-column library-book-column-right">
+            <p class="recommend-empty-message test-placeholder" aria-live="polite">目的を選ぶと提案が表示されます。</p>
             <div id="testResult" class="test-result" aria-live="polite">
-              <p class="test-placeholder">目的ボタンを選ぶと提案が表示されます。</p>
+              <p class="test-placeholder">目的を選ぶと提案が表示されます。</p>
             </div>
             <div id="recommendPage2" class="recommend-top5-wrap"></div>
           </div>
@@ -576,14 +656,9 @@
         <div id="activeChipsShell" class="active-chips" aria-live="polite"></div>
 
         <section class="controls filter-panel" id="filterPanelShell" aria-label="フィルター" hidden>
-          <div class="test-level-row">
-            <span class="test-level-label">趣味Lv：</span>
-            <div class="test-level-items">
-              <div class="test-level-item">
-                <label for="bioLevelShell">海洋清掃🐚</label>
+          <div id="shellBookLevelControl" class="shell-book-level-control">
+            <label for="bioLevelShell">趣味Lv：</label>
             <select id="bioLevelShell"></select>
-              </div>
-            </div>
           </div>
           <div class="controls-season-row">
             <div>
@@ -605,6 +680,12 @@
             </div>
           </div>
         </section>
+        <nav id="pageJumpShell" class="catalog-page-jump" aria-label="海洋清掃図鑑のページ移動" hidden>
+          <button type="button" data-page-action="first" aria-label="最初のページへ" title="最初のページへ">⏮</button>
+          <button type="button" data-page-action="previous" aria-label="1ページ戻る" title="1ページ戻る">◀</button>
+          <button type="button" data-page-action="next" aria-label="1ページ進む" title="1ページ進む">▶</button>
+          <button type="button" data-page-action="last" aria-label="最後のページへ" title="最後のページへ">⏭</button>
+        </nav>
           </div>
           <div class="library-book-column library-book-column-right">
             <section id="resultShell" class="result" aria-live="polite"></section>
@@ -624,7 +705,7 @@
           </div>
           <div class="library-book-column library-book-column-right">
             <p>作成者：りょーな</p>
-            <p>heartpiaID：1hbmee1k</p>
+            <p>Heartopia ID：1hbmee1k</p>
             <p>フレンド申請待ってます！</p>
             <p></p>
             <p>
@@ -644,6 +725,22 @@
     </nav>
 
     <button id="backToTop" aria-label="先頭に戻る" hidden>▲</button>
+
+    <dialog
+      id="orientationPrompt"
+      class="orientation-prompt"
+      aria-labelledby="orientationPromptTitle"
+      aria-describedby="orientationPromptDescription"
+    >
+      <div class="orientation-prompt__content">
+        <div class="orientation-prompt__animation" aria-hidden="true">
+          <div class="orientation-prompt__device"></div>
+          <span class="orientation-prompt__arrow">↺</span>
+        </div>
+        <h2 id="orientationPromptTitle">端末を横向きにしてください</h2>
+        <p id="orientationPromptDescription">横画面に切り替えると図鑑が表示されます。</p>
+      </div>
+    </dialog>
 
     <dialog id="petPhotoCropDialog" class="pet-photo-crop-dialog" aria-labelledby="petPhotoCropTitle" aria-describedby="petPhotoCropHelp">
       <h2 id="petPhotoCropTitle">写真を正方形に切り抜く</h2>

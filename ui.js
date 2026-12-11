@@ -120,10 +120,8 @@ let fullscreenToggleButton;
 let fullscreenTransitionPending = false;
 let fullscreenHint;
 let fullscreenHintTimer;
-const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set(["page-test"]);
-const LANDSCAPE_ONLY_DISABLED_BOOK_KEYS = new Set([
-  "recommendations",
-]);
+const LANDSCAPE_ONLY_DISABLED_PAGE_IDS = new Set();
+const LANDSCAPE_ONLY_DISABLED_BOOK_KEYS = new Set();
 const bookControlPlaceholders = new Map();
 let bookShelfHome;
 let bookShelfDetail;
@@ -220,9 +218,18 @@ const makeBookControlGroup = (pageSelector, suffix) => [
   `${pageSelector} #activeChips${suffix}`,
   `${pageSelector} #filterPanel${suffix}`,
 ];
-const zukanBookControls = makeBookControlGroup("#page-zukan", "1");
-const infoBookControls = makeBookControlGroup("#page-info", "2");
-const cleaningBookControls = makeBookControlGroup("#page-shell", "Shell");
+const zukanBookControls = [
+  ...makeBookControlGroup("#page-zukan", "1"),
+  "#page-zukan #pageJumpCreatures",
+];
+const infoBookControls = [
+  ...makeBookControlGroup("#page-info", "2"),
+  "#page-info #pageJumpPage2",
+];
+const cleaningBookControls = [
+  ...makeBookControlGroup("#page-shell", "Shell"),
+  "#page-shell #pageJumpShell",
+];
 
 const BOOK_CONTROL_GROUPS = {
   fish: zukanBookControls,
@@ -232,14 +239,15 @@ const BOOK_CONTROL_GROUPS = {
   cooking: infoBookControls,
   animals: [
     "#page-cat > .animal-type-selector",
+    "#page-cat > #pageJumpWild",
     "#animalSection-cat > .cat-controls",
+    "#animalSection-cat > #pageJumpCat",
     "#animalSection-dog > .cat-controls",
+    "#animalSection-dog > #pageJumpDog",
   ],
   recommendations: [
-    "#page-test .test-desc",
-    "#page-test .test-goal-row",
-    "#page-test .test-hobby-filter-row",
     "#page-test .library-book-column-left > .controls",
+    "#page-test #pageJumpRecommendations",
   ],
   cleaning: cleaningBookControls,
   settings: [],
@@ -282,80 +290,32 @@ function setupFilterPanel(toggleBtnId, panelId) {
   const panel = document.getElementById(panelId);
   if (!button || !panel) return;
 
-  const stateKey = `filterPanel_${panelId}`;
-  const updateVisibility = () => {
-    const landscape = isLandscapeBookView();
-    button.hidden = landscape;
-    const isOpen =
-      landscape || localStorage.getItem(stateKey) === "true";
-    panel.hidden = !isOpen;
-    button.setAttribute("aria-expanded", String(isOpen));
-  };
-
-  updateVisibility();
-  button.addEventListener("click", (event) => {
-    event.preventDefault();
-    if (isLandscapeBookView()) return;
-    const isOpen = panel.hidden;
-    panel.hidden = !isOpen;
-    button.setAttribute("aria-expanded", String(isOpen));
-    localStorage.setItem(stateKey, String(isOpen));
-  });
-  if (typeof landscapeBookQuery.addEventListener === "function") {
-    landscapeBookQuery.addEventListener("change", updateVisibility);
-  } else {
-    landscapeBookQuery.addListener(updateVisibility);
-  }
+  button.hidden = true;
+  button.setAttribute("aria-expanded", "true");
+  panel.hidden = false;
 }
 
 setupFilterPanel("filterToggleBtn1", "filterPanel1");
 setupFilterPanel("filterToggleBtn2", "filterPanel2");
 setupFilterPanel("filterToggleBtnShell", "filterPanelShell");
 
-function setupPortraitFilterPersistence() {
-  syncOrientationAvailability();
-  const syncOrientation = (event) => {
+function setupOrientationAvailability() {
+  const orientationPrompt = document.getElementById("orientationPrompt");
+  const syncOrientation = () => {
     syncOrientationAvailability();
-    if (event.matches) {
-      window.saveFilterStateForBook?.();
-      window.savePortraitHobbyFilterState?.();
-      const activePageId =
-        document.querySelector(".page.active")?.id || "page-zukan";
-      const currentHobby =
-        activePageId === "page-zukan"
-          ? document.getElementById("hobbyFilter")?.value
-          : activePageId === "page-info"
-            ? document.getElementById("hobbyFilterPage2")?.value
-            : "";
-      const normalizedHobby =
-        currentHobby === "採取・販売" ? "料理" : currentHobby;
-      const book =
-        BOOK_DEFS.find(
-          (item) =>
-            !item.disabled &&
-            item.pageId === activePageId &&
-            (!normalizedHobby || item.hobby === normalizedHobby),
-        ) ||
-        BOOK_DEFS.find(
-          (item) => !item.disabled && item.pageId === activePageId,
-        );
-      if (book) switchTab(book.pageId, book.key);
-      else if (PAGE_DEFS.find((page) => page.id === activePageId)?.disabled)
-        switchTab("page-zukan");
-      return;
-    }
+    if (!orientationPrompt) return;
 
-    window.restorePortraitHobbyFilterState?.();
-    activeBookId = null;
-    delete document.documentElement.dataset.activeBookId;
-    const activePageId =
-      document.querySelector(".page.active")?.id || "page-zukan";
-    window.restoreFilterStateForPage?.(activePageId);
-    window.filterCreatures?.();
-    window.filterAndRenderPage2?.();
-    window.filterShell?.();
-    window.saveFilterStateForBook?.();
+    if (landscapeBookQuery.matches) {
+      if (orientationPrompt.open) orientationPrompt.close();
+    } else if (!orientationPrompt.open) {
+      orientationPrompt.showModal();
+    }
   };
+
+  orientationPrompt?.addEventListener("cancel", (event) => {
+    event.preventDefault();
+  });
+  syncOrientation();
   if (typeof landscapeBookQuery.addEventListener === "function") {
     landscapeBookQuery.addEventListener("change", syncOrientation);
   } else {
@@ -364,40 +324,25 @@ function setupPortraitFilterPersistence() {
 }
 
 function setupBookShelfOrientation() {
-  const syncOrientation = () => {
-    if (isLandscapeBookView()) {
-      if (activeBookId) {
-        const book = BOOK_DEFS.find((item) => item.key === activeBookId);
-        if (book) {
-          showBookShelfConditions(book);
-          document.getElementById(book.pageId)?.classList.add("book-mode");
-        }
-      } else {
-        showBookShelfList();
-        document.querySelectorAll(".page.book-mode").forEach((page) => {
-          page.classList.remove("book-mode");
-        });
-      }
+  const syncBookShelf = () => {
+    const book = BOOK_DEFS.find((item) => item.key === activeBookId);
+    if (!book) {
+      document.querySelectorAll(".page.book-mode").forEach((page) => {
+        page.classList.remove("book-mode");
+      });
+      showBookShelfList();
       return;
     }
 
-    restoreBookControls();
-    document.querySelectorAll(".page.book-mode").forEach((page) => {
-      page.classList.remove("book-mode");
-    });
-    delete document.documentElement.dataset.bookOpen;
-    if (!document.querySelector(".page.active")) {
-      const savedTab = localStorage.getItem("activeTab");
-      switchTab(
-        savedTab && document.getElementById(savedTab) ? savedTab : "page-zukan",
-      );
-    }
+    showBookShelfConditions(book);
+    document.getElementById(book.pageId)?.classList.add("book-mode");
   };
   if (typeof landscapeBookQuery.addEventListener === "function") {
-    landscapeBookQuery.addEventListener("change", syncOrientation);
+    landscapeBookQuery.addEventListener("change", syncBookShelf);
   } else {
-    landscapeBookQuery.addListener(syncOrientation);
+    landscapeBookQuery.addListener(syncBookShelf);
   }
+  syncBookShelf();
 }
 
 function groupByRow(defs) {
@@ -506,6 +451,7 @@ function restoreBookControls() {
     ["#page-zukan .zukan-search-box", "resetFilterBtn"],
     ["#page-info .search-box", "resetFilterBtnPage2"],
     ["#page-shell .search-box", "resetFilterBtnShell"],
+    ["#page-test .recommend-controls", "resetFilterBtnTest"],
   ].forEach(([searchSelector, buttonId]) => {
     const searchBox = document.querySelector(searchSelector);
     const resetFilterButton = document.getElementById(buttonId);
@@ -526,6 +472,7 @@ function getBookResetFilterButton(bookKey) {
     bird: "resetFilterBtn",
     gardening: "resetFilterBtnPage2",
     cooking: "resetFilterBtnPage2",
+    recommendations: "resetFilterBtnTest",
     cleaning: "resetFilterBtnShell",
   };
   const buttonId = buttonIdByBook[bookKey];
@@ -566,7 +513,12 @@ function showBookShelfConditions(book) {
   entries.forEach((selector) => {
     const node = document.querySelector(selector);
     if (!node) return;
-    if (book.key === "animals" && selector.includes("animalSection-")) {
+    if (
+      animalControlsPanel &&
+      node.classList.contains("catalog-page-jump")
+    ) {
+      bookShelfControls.appendChild(node);
+    } else if (book.key === "animals" && selector.includes("animalSection-")) {
       const kind = selector.includes("animalSection-cat") ? "cat" : "dog";
       let group = animalControlsPanel.querySelector(
         `[data-animal-controls="${kind}"]`,
@@ -819,25 +771,18 @@ function switchTab(target, bookKey) {
   const requestedBook = BOOK_DEFS.find(
     (item) =>
       item.key ===
-      (bookKey ||
-        (isLandscapeBookView() && target === "page-cat" ? "animals" : null)),
+      (bookKey || (target === "page-cat" ? "animals" : null)),
   );
   if (def?.disabled || requestedBook?.disabled) return;
-  const book = isLandscapeBookView()
-    ? requestedBook
-    : null;
+  const book = requestedBook;
   const previousBookId = activeBookId;
-  if (isLandscapeBookView()) {
-    if (previousBookId)
-      window.saveFilterStateForBook?.(previousBookId);
-  } else {
-    window.saveFilterStateForBook?.();
-  }
+  if (previousBookId) window.saveFilterStateForBook?.(previousBookId);
+  else window.saveFilterStateForBook?.();
+  window.savePortraitHobbyFilterState?.(true);
   document.querySelectorAll(".page.book-mode").forEach((page) => {
     page.classList.remove("book-mode");
   });
   if (book) {
-    window.savePortraitHobbyFilterState?.(true);
     activeBookId = book.key;
     document.documentElement.dataset.activeBookId = book.key;
     document.documentElement.dataset.bookOpen = "true";
@@ -854,14 +799,12 @@ function switchTab(target, bookKey) {
     if (filter) {
       filter.dispatchEvent(new Event("change", { bubbles: true }));
     }
-  } else if (isLandscapeBookView()) {
+  } else {
     activeBookId = null;
     delete document.documentElement.dataset.activeBookId;
     document.documentElement.dataset.bookOpen = "false";
     localStorage.removeItem("activeBook");
     showBookShelfList();
-  } else {
-    restoreBookControls();
   }
   if (def) {
     activeNavPageId = target;
@@ -893,14 +836,12 @@ function switchTab(target, bookKey) {
     .querySelectorAll(".page")
     .forEach((p) => p.classList.remove("active"));
   const pageEl = document.getElementById(target);
-  if (pageEl && !(isLandscapeBookView() && !book)) {
+  if (pageEl && book) {
     pageEl.classList.add("active");
   }
   if (book) {
     pageEl?.classList.add("book-mode");
     showBookShelfConditions(book);
-  } else if (!isLandscapeBookView()) {
-    window.restoreFilterStateForPage?.(target);
   }
   document.dispatchEvent(new Event("heartpia:bookchange"));
   localStorage.setItem("activeTab", target);
@@ -913,7 +854,7 @@ function switchTab(target, bookKey) {
 document.addEventListener("DOMContentLoaded", () => {
   // ナビを PAGE_DEFS から生成（タブclickハンドラはupdateAllNavTabs内で登録）
   buildNav();
-  setupPortraitFilterPersistence();
+  setupOrientationAvailability();
 
   // 検索クリア（×）ボタン
   const clearSearch1 = document.getElementById("clearSearchBtn");
@@ -960,15 +901,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // リロード時に最後に開いていたタブを復元
-  const savedTab = localStorage.getItem("activeTab");
-  if (isLandscapeBookView()) {
-    switchTab("page-zukan");
-  } else {
-    const savedPage = PAGE_DEFS.find(
-      (page) => page.id === savedTab && !page.disabled,
-    );
-    switchTab(savedPage?.id || "page-zukan");
-  }
+  switchTab("page-zukan");
   setupBookShelfOrientation();
 
 });
@@ -979,7 +912,6 @@ document.addEventListener("DOMContentLoaded", () => {
 // 一番近い .card-flip をフリップ（表裏反転）させる
 document.addEventListener("click", (e) => {
   if (
-    isLandscapeBookView() &&
     document.documentElement.dataset.bookOpen === "true"
   ) {
     return;
@@ -998,7 +930,6 @@ document.addEventListener("click", (e) => {
 // キーボード操作: Enter または Space キーでフォーカス中のカードをフリップする
 document.addEventListener("keydown", (e) => {
   if (
-    isLandscapeBookView() &&
     document.documentElement.dataset.bookOpen === "true"
   ) {
     return;
@@ -1085,7 +1016,7 @@ document.addEventListener("pointercancel", () => {
   document.addEventListener("pointerup", cancelLP);
   document.addEventListener("pointercancel", cancelLP);
 
-  // 長押し後の click（チップ展開）を抑制する
+  // 長押し後に発生するクリックを抑制する
   document.addEventListener(
     "click",
     (e) => {
@@ -1138,9 +1069,6 @@ document.addEventListener("pointercancel", () => {
 
       // カードを確実に表示するためにキーワード・趣味・シーズンをリセット
       searchInput.value = "";
-      if (!landscapeBookQuery.matches && hobbyFilter) {
-        hobbyFilter.value = "";
-      }
       if (typeof fishSubFilter !== "undefined" && fishSubFilter)
         fishSubFilter.value = "";
       seasonFilter.value = "";
@@ -1155,7 +1083,7 @@ document.addEventListener("pointercancel", () => {
       timeFilter.value = time;
       weatherFilter.value = weather;
 
-      // ★5/マスターOFFで対象カードが非表示にならないようONにする
+      // 達成状況フィルターで対象カードが非表示にならないようにする
       showAcquired = true;
       showFiveStar = true;
       showMaster = true;
@@ -1172,7 +1100,7 @@ document.addEventListener("pointercancel", () => {
       if (weatherFilterShell)
         weatherFilterShell.value = document.getElementById("testWeather").value;
 
-      // ★5/マスターOFFで対象カードが非表示にならないようONにする
+      // 達成状況フィルターで対象カードが非表示にならないようにする
       showAcquiredShell = true;
       showFiveStarShell = true;
       showMasterShell = true;
@@ -1191,13 +1119,13 @@ document.addEventListener("pointercancel", () => {
       }
       hobbyModeFilterPage2.value = "";
       const hobbyVal = ["園芸", "料理", "採取・販売"].includes(hobby)
-        ? landscapeBookQuery.matches && hobby === "採取・販売"
+        ? hobby === "採取・販売"
           ? "料理"
           : hobby
         : "";
       document.getElementById("hobbyFilterPage2").value = hobbyVal;
 
-      // ★5/マスターOFFで対象カードが非表示にならないようONにする
+      // 達成状況フィルターで対象カードが非表示にならないようにする
       showAcquiredPage2 = true;
       showFiveStarPage2 = true;
       showMasterPage2 = true;
